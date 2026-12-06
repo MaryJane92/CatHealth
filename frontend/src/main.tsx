@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import "dayjs/locale/ru";
 
 import App from "./App";
+import { AnimalProvider } from "@/hooks/useSelectedAnimal";
 import "./index.css";
 
 // Локализация dayjs — русский язык, неделя начинается с понедельника
@@ -22,7 +23,9 @@ createRoot(document.getElementById("root")!).render(
         },
       }}
     >
-      <App />
+      <AnimalProvider>
+        <App />
+      </AnimalProvider>
     </ConfigProvider>
   </StrictMode>
 );

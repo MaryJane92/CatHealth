@@ -1,16 +1,24 @@
 /**
  * Страница 404.
  */
-import { Typography } from "antd";
+import { Button, Result } from "antd";
+import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
 
-const { Title, Paragraph } = Typography;
-
 export function NotFoundPage() {
+  const navigate = useNavigate();
   return (
     <AppLayout>
-      <Title level={2}>404</Title>
-      <Paragraph>Страница не найдена.</Paragraph>
+      <Result
+        status="404"
+        title="404"
+        subTitle="Страница не найдена."
+        extra={
+          <Button type="primary" onClick={() => navigate("/")}>
+            На главную
+          </Button>
+        }
+      />
     </AppLayout>
   );
 }

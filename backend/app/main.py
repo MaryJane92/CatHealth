@@ -1,21 +1,25 @@
 """Точка входа FastAPI-приложения Cat Health Tracker.
 
-Middleware, обработчики исключений, health-check.
-Роутеры подключаются по мере реализации.
+Middleware, обработчики исключений, health-check, подключение роутеров.
 """
 
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from app.config import settings
+from app.database import async_engine, AsyncSessionLocal, Base
+import app.models  # noqa: F401 — ensures all models are registered
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Жизненный цикл приложения."""
-    # Старт: здесь можно инициализировать соединения, кэши и т.д.
+    # Создаём таблицы при первом запуске (если БД пуста)
+    async with async_engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     yield
     # Завершение: закрываем ресурсы
     await app.state.async_engine.dispose()
@@ -29,7 +33,6 @@ app = FastAPI(
 )
 
 # Сохраняем ссылку на async engine для disposal при завершении
-from app.database import async_engine  # noqa: E402
 app.state.async_engine = async_engine
 
 
@@ -61,9 +64,6 @@ async def health_check():
 @app.get("/api/health/db")
 async def health_check_db():
     """Проверка доступности базы данных."""
-    from sqlalchemy import text
-    from app.database import AsyncSessionLocal
-
     async with AsyncSessionLocal() as db:
         result = await db.execute(text("SELECT 1"))
         value = result.scalar()
@@ -73,11 +73,25 @@ async def health_check_db():
         }
 
 
-# ── Роутеры (подключаются по мере реализации) ────────────────────────
-# from app.routers import animals, studies, metrics, documents, dashboard, mail
-# app.include_router(animals.router, prefix="/api/animals", tags=["animals"])
-# app.include_router(studies.router, prefix="/api/studies", tags=["studies"])
-# app.include_router(metrics.router, prefix="/api/metrics", tags=["metrics"])
-# app.include_router(documents.router, prefix="/api/documents", tags=["documents"])
-# app.include_router(dashboard.router, prefix="/api/dashboard", tags=["dashboard"])
-# app.include_router(mail.router, prefix="/api/mail", tags=["mail"])
+# ── Роутеры ──────────────────────────────────────────────────────────
+from app.routers import (  # noqa: E402
+    animals,
+    backup,
+    dashboard,
+    documents,
+    imports,
+    mail,
+    metrics,
+    studies,
+    weights,
+)
+
+app.include_router(animals.router, prefix="/api/animals", tags=["animals"])
+app.include_router(weights.router, prefix="/api", tags=["weights"])
+app.include_router(metrics.router, prefix="/api", tags=["metrics"])
+app.include_router(studies.router, prefix="/api", tags=["studies"])
+app.include_router(documents.router, prefix="/api", tags=["documents"])
+app.include_router(dashboard.router, prefix="/api", tags=["dashboard"])
+app.include_router(imports.router, prefix="/api", tags=["import"])
+app.include_router(backup.router, prefix="/api", tags=["backup"])
+app.include_router(mail.router, prefix="/api", tags=["mail"])
