@@ -15,13 +15,19 @@ import {
   Form,
   Popconfirm,
   Tag,
+  Upload,
+  Alert,
+  App,
 } from "antd";
+import type { UploadProps } from "antd";
 import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
   AppstoreOutlined,
   SearchOutlined,
+  UploadOutlined,
+  InboxOutlined,
 } from "@ant-design/icons";
 import { AppLayout } from "@/components/AppLayout";
 import {
@@ -29,10 +35,12 @@ import {
   useCreateMetric,
   useUpdateMetric,
   useDeleteMetric,
+  useImportMetricsCsv,
 } from "@/hooks/useMetrics";
-import type { Metric } from "@/types";
+import type { Metric, MetricImportResult } from "@/types";
 
-const { Title } = Typography;
+const { Title, Text } = Typography;
+const { Dragger } = Upload;
 
 interface FormValues {
   name: string;
@@ -46,12 +54,34 @@ export function MetricsPage() {
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Metric | null>(null);
+  const [csvOpen, setCsvOpen] = useState(false);
+  const [csvResult, setCsvResult] = useState<MetricImportResult | null>(null);
   const [form] = Form.useForm<FormValues>();
+  const { message } = App.useApp();
 
   const { data: metrics, isLoading } = useMetricsQuery(search || undefined);
   const createM = useCreateMetric();
   const updateM = useUpdateMetric();
   const deleteM = useDeleteMetric();
+  const importCsvM = useImportMetricsCsv();
+
+  const csvProps: UploadProps = {
+    accept: ".csv",
+    multiple: false,
+    showUploadList: false,
+    beforeUpload: (file) => {
+      const isCsv = file.name.toLowerCase().endsWith(".csv");
+      if (!isCsv) {
+        message.error("Поддерживаются только CSV-файлы");
+        return Upload.LIST_IGNORE;
+      }
+      setCsvResult(null);
+      importCsvM.mutate(file, {
+        onSuccess: (res) => setCsvResult(res),
+      });
+      return false;
+    },
+  };
 
   const openCreate = () => {
     setEditing(null);
@@ -144,7 +174,7 @@ export function MetricsPage() {
           />
           <Popconfirm
             title="Удалить показатель?"
-            description="Результаты, использующие его, будут затронуты."
+            description="Удаление возможно, только если показатель не используется в результатах исследований."
             okText="Удалить"
             cancelText="Отмена"
             okButtonProps={{ danger: true }}
@@ -165,9 +195,20 @@ export function MetricsPage() {
         <Title level={3} style={{ margin: 0 }}>
           <AppstoreOutlined /> Справочник показателей
         </Title>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-          Добавить показатель
-        </Button>
+        <Space>
+          <Button
+            icon={<UploadOutlined />}
+            onClick={() => {
+              setCsvResult(null);
+              setCsvOpen(true);
+            }}
+          >
+            Импорт CSV
+          </Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+            Добавить показатель
+          </Button>
+        </Space>
       </Space>
 
       <Input
@@ -221,6 +262,57 @@ export function MetricsPage() {
             <Input.TextArea rows={2} placeholder="U/L, mg/dL…" />
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        open={csvOpen}
+        title="Импорт показателей из CSV"
+        footer={null}
+        onCancel={() => setCsvOpen(false)}
+      >
+        <Space direction="vertical" style={{ width: "100%" }} size="middle">
+          <Text type="secondary">
+            Колонки (с заголовком или в порядке следования):{" "}
+            <Text code>название</Text>, <Text code>синонимы</Text>,{" "}
+            <Text code>категория</Text>, <Text code>единица</Text>,{" "}
+            <Text code>альт. единицы</Text>. Разделитель — точка с запятой
+            или запятая. Дубликаты названий пропускаются.
+          </Text>
+
+          <Dragger {...csvProps} disabled={importCsvM.isPending}>
+            {importCsvM.isPending ? (
+              <div style={{ padding: 16 }}>
+                <Text>Импорт…</Text>
+              </div>
+            ) : (
+              <>
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined />
+                </p>
+                <p className="ant-upload-text">
+                  Перетащите CSV-файл сюда или нажмите для выбора
+                </p>
+              </>
+            )}
+          </Dragger>
+
+          {csvResult && (
+            <Alert
+              type={csvResult.errors.length > 0 ? "warning" : "success"}
+              showIcon
+              message={`Создано: ${csvResult.created}, пропущено (дубликаты): ${csvResult.skipped}`}
+              description={
+                csvResult.errors.length > 0 ? (
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {csvResult.errors.map((err, i) => (
+                      <li key={i}>{err}</li>
+                    ))}
+                  </ul>
+                ) : undefined
+              }
+            />
+          )}
+        </Space>
       </Modal>
     </AppLayout>
   );

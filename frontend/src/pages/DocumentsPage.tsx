@@ -46,9 +46,9 @@ function isPdf(filename: string): boolean {
   return /\.pdf$/i.test(filename);
 }
 
-function fileUrl(filename: string): string {
-  // Файлы отдаются backend с префиксом /uploads
-  return `/uploads/${filename}`;
+function fileUrl(docId: number): string {
+  // Файлы отдаются backend через API (прокси Vite /api → backend)
+  return `/api/documents/${docId}/file`;
 }
 
 export function DocumentsPage() {
@@ -214,14 +214,14 @@ export function DocumentsPage() {
           <div style={{ textAlign: "center" }}>
             {isImage(previewDoc.filename) && (
               <img
-                src={fileUrl(previewDoc.filename)}
+                src={fileUrl(previewDoc.id)}
                 alt={previewDoc.filename}
                 style={{ maxWidth: "100%", maxHeight: "70vh" }}
               />
             )}
             {isPdf(previewDoc.filename) && (
               <iframe
-                src={fileUrl(previewDoc.filename)}
+                src={fileUrl(previewDoc.id)}
                 title={previewDoc.filename}
                 style={{ width: "100%", height: "70vh", border: "none" }}
               />
@@ -232,7 +232,7 @@ export function DocumentsPage() {
                 <br />
                 <Button
                   type="link"
-                  href={fileUrl(previewDoc.filename)}
+                  href={fileUrl(previewDoc.id)}
                   download
                 >
                   Скачать

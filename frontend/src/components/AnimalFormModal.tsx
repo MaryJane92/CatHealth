@@ -2,7 +2,7 @@
  * Модальная форма создания/редактирования животного.
  */
 import { useEffect } from "react";
-import { Modal, Form, Input, DatePicker, Radio, App } from "antd";
+import { Modal, Form, Input, DatePicker, Radio } from "antd";
 import dayjs from "dayjs";
 import type { Animal } from "@/types";
 import { DATE_FORMAT } from "@/types";
@@ -17,6 +17,7 @@ interface Props {
     sex: "м" | "ж" | null;
     diagnoses: string | null;
   }) => void;
+  onDelete?: (animal: Animal) => void;
   loading?: boolean;
 }
 
@@ -25,10 +26,10 @@ export function AnimalFormModal({
   animal,
   onCancel,
   onSubmit,
+  onDelete,
   loading,
 }: Props) {
   const [form] = Form.useForm();
-  const { modal } = App.useApp();
 
   useEffect(() => {
     if (open) {
@@ -56,21 +57,7 @@ export function AnimalFormModal({
 
   const handleDelete = () => {
     if (!animal) return;
-    modal.confirm({
-      title: "Удалить карточку безвозвратно?",
-      content: `Животное «${animal.name}» будет удалено вместе со всеми данными.`,
-      okText: "Удалить",
-      cancelText: "Отмена",
-      okButtonProps: { danger: true },
-      onOk: () => {
-        form.resetFields();
-        onCancel();
-        // Сигнал родителю через событие
-        window.dispatchEvent(
-          new CustomEvent("animal-delete", { detail: animal.id })
-        );
-      },
-    });
+    onDelete?.(animal);
   };
 
   return (
@@ -88,7 +75,7 @@ export function AnimalFormModal({
           <CancelBtn />
           {animal && (
             <a
-              style={{ marginRight: "auto", color: "#ff4d4f" }}
+              style={{ marginRight: "auto", color: "#ff4d4f", cursor: "pointer" }}
               onClick={handleDelete}
             >
               Удалить

@@ -85,6 +85,12 @@ export interface MetricCreate {
 
 export interface MetricUpdate extends Partial<MetricCreate> {}
 
+export interface MetricImportResult {
+  created: number;
+  skipped: number;
+  errors: string[];
+}
+
 // ── Результаты показателей ──────────────────────────────────────────
 
 export interface MetricResult {

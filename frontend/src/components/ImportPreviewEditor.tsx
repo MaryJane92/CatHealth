@@ -19,6 +19,7 @@ import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useAnimalsQuery } from "@/hooks/useAnimals";
 import { useMetricsQuery } from "@/hooks/useMetrics";
+import { parseValueInput, valueToDisplay } from "@/utils/value";
 import { DATE_FORMAT } from "@/types";
 import type { ImportPreview, MetricResultInput } from "@/types";
 
@@ -118,15 +119,23 @@ export function ImportPreviewEditor({ preview, onChange }: Props) {
       key: "value",
       width: 100,
       render: (_: unknown, r: MetricResultInput, index: number) => (
-        <InputNumber
+        <Input
           size="small"
-          value={r.value ?? undefined}
-          step={0.01}
+          value={valueToDisplay(r.raw_value, r.value)}
+          placeholder="0.0 / 30:1"
           style={{
             width: "100%",
             ...(preview.confidence[index] === "low" ? lowConfStyle : {}),
           }}
-          onChange={(v) => updateResult(index, { value: v ?? null })}
+          onChange={(e) => {
+            const text = e.target.value;
+            const num = parseValueInput(text);
+            if (text.trim() === "") {
+              updateResult(index, { value: null, raw_value: null });
+            } else {
+              updateResult(index, { value: num, raw_value: text });
+            }
+          }}
         />
       ),
     },

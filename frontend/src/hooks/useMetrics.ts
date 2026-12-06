@@ -51,3 +51,17 @@ export function useDeleteMetric() {
     onError: (e) => onMutationError(e, "Не удалось удалить показатель"),
   });
 }
+
+export function useImportMetricsCsv() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => metricsApi.importCsv(file),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: qk.metrics });
+      if (res.created > 0) {
+        message.success(`Импортировано показателей: ${res.created}`);
+      }
+    },
+    onError: (e) => onMutationError(e, "Не удалось импортировать CSV"),
+  });
+}

@@ -1,5 +1,6 @@
 """Роутер: документы (архив)."""
 
+import mimetypes
 import os
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -45,10 +46,15 @@ async def download_document(doc_id: int, db=Depends(get_async_db)):
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Файл не найден на диске")
 
+    # Определяем media type по расширению (pdf/images — для inline-просмотра
+    # в iframe/img), остальное — как файл для скачивания.
+    media_type = mimetypes.guess_type(doc.filename)[0] or "application/octet-stream"
+
     return FileResponse(
         path=str(file_path),
         filename=doc.filename,
-        media_type="application/octet-stream",
+        media_type=media_type,
+        content_disposition_type="inline",
     )
 
 

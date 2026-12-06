@@ -35,20 +35,34 @@ from app.schemas.study import MetricResultInput
 # ── Извлечение текста ────────────────────────────────────────────────
 
 
-def extract_text_from_pdf(pdf_path) -> str:
-    """Извлечение текста из PDF: сначала pdfplumber, при пустом результате — OCR."""
+def _extract_pdf_text_and_tables(pdf_path) -> Tuple[str, List]:
+    """Извлечение текста и таблиц из PDF (pdfplumber).
+
+    Возвращает (text, tables). Таблицы — это список таблиц, каждая из которых
+    представляет собой список строк, а строка — список ячеек.
+    """
     import pdfplumber
 
     text_parts: List[str] = []
+    tables: List = []
     try:
         with pdfplumber.open(pdf_path) as pdf:
             for page in pdf.pages:
                 page_text = page.extract_text() or ""
                 text_parts.append(page_text)
+                for table in page.extract_tables() or []:
+                    if table:
+                        tables.append(table)
     except Exception:
         pass
 
     text = "\n".join(text_parts).strip()
+    return text, tables
+
+
+def extract_text_from_pdf(pdf_path) -> str:
+    """Извлечение текста из PDF: сначала pdfplumber, при пустом результате — OCR."""
+    text, _ = _extract_pdf_text_and_tables(pdf_path)
 
     # Если текстового слоя нет или он слишком короткий — используем OCR
     if len(text) < 50:
@@ -362,20 +376,193 @@ def _parse_metric_lines(text: str) -> List[dict]:
     return results
 
 
+# ── Парсинг таблиц PDF ───────────────────────────────────────────────
+
+
+# Ключевые слова заголовков колонок
+_HEADER_NAME_KEYWORDS = ("показатель", "наименование", "анализ", "тест", "параметр")
+_HEADER_VALUE_KEYWORDS = ("результат",)
+_HEADER_REF_KEYWORDS = ("референт", "референс", "интервал", "норм", "значени")
+
+
+def _normalize_cell(cell) -> str:
+    """Нормализация ячейки таблицы: переводы строк и лишние пробелы → один пробел."""
+    if cell is None:
+        return ""
+    return re.sub(r"\s+", " ", str(cell)).strip()
+
+
+def _find_table_columns(
+    header_row: List[str],
+) -> Tuple[Optional[int], Optional[int], Optional[int]]:
+    """По строке-заголовку определяет колонки: (название, результат, референс)."""
+    name_col = value_col = ref_col = None
+    for idx, cell in enumerate(header_row):
+        c = cell.lower()
+        if name_col is None and any(k in c for k in _HEADER_NAME_KEYWORDS):
+            name_col = idx
+        elif value_col is None and any(k in c for k in _HEADER_VALUE_KEYWORDS):
+            value_col = idx
+        elif ref_col is None and any(k in c for k in _HEADER_REF_KEYWORDS):
+            ref_col = idx
+    return name_col, value_col, ref_col
+
+
+def _split_name_unit(cell: str) -> Tuple[str, Optional[str]]:
+    """Разделяет ячейку названия на (имя, единица).
+
+    Единица обычно указана после последней запятой: «Аланинаминотрансфераза, МЕ/л».
+    """
+    cell = cell.strip()
+    if "," in cell:
+        name, _, unit = cell.rpartition(",")
+        name = name.strip()
+        unit = unit.strip()
+        # Единица — короткая и содержит буквы
+        if unit and len(unit) <= 20 and re.search(r"[а-яa-z]", unit, re.I):
+            return name, unit
+    return cell, None
+
+
+def _parse_ref_range(cell: str) -> Tuple[Optional[float], Optional[float]]:
+    """Разбор референсного интервала вида «низ - верх». Возвращает (low, high)."""
+    cell = cell.strip()
+    if not cell:
+        return None, None
+    m = re.match(
+        r"^([<>≤≥]?)\s*(\d+(?:[.,]\d+)?)\s*[-–—]\s*(\d+(?:[.,]\d+)?)$", cell
+    )
+    if m:
+        return _try_parse_number(m.group(2)), _try_parse_number(m.group(3))
+    return None, None
+
+
+def _parse_metric_tables(tables: List) -> List[dict]:
+    """Парсинг таблиц pdfplumber в показатели.
+
+    Надёжнее, чем разбор «сплющенного» текста: колонки уже разделены, а строка
+    заголовка явно указывает, где результат, а где референсный интервал
+    (в разных лабораториях их порядок различается).
+    """
+    results: List[dict] = []
+    seen_names = set()
+
+    for table in tables:
+        if not table or len(table) < 2:
+            continue
+
+        normalized = [[_normalize_cell(c) for c in row] for row in table]
+
+        # Ищем строку-заголовок в первых строках таблицы
+        header_idx = None
+        name_col = value_col = ref_col = None
+        for i, row in enumerate(normalized[:5]):
+            n, v, r = _find_table_columns(row)
+            if n is not None and (v is not None or r is not None):
+                header_idx = i
+                name_col, value_col, ref_col = n, v, r
+                break
+
+        # Без распознанного заголовка колонки ненадёжны — пропускаем таблицу
+        if header_idx is None or name_col is None or value_col is None:
+            continue
+
+        for row in normalized[header_idx + 1 :]:
+            def _get(col: Optional[int]) -> str:
+                if col is None or col >= len(row):
+                    return ""
+                return row[col]
+
+            name_cell = _get(name_col)
+            value_cell = _get(value_col)
+            ref_cell = _get(ref_col) if ref_col is not None else ""
+
+            name, unit = _split_name_unit(name_cell)
+            if not name:
+                continue
+            # Название должно содержать буквы и не быть слишком длинным
+            if not re.search(r"[а-яa-z]", name, re.I):
+                continue
+            if len(name) > 80:
+                continue
+            # Пропускаем строки без данных (ни результата, ни референса)
+            if not value_cell and not ref_cell:
+                continue
+
+            value = _try_parse_number(value_cell)
+            raw_value = value_cell or None
+            ref_low, ref_high = _parse_ref_range(ref_cell)
+
+            key = name.lower()
+            if key in seen_names:
+                continue
+            seen_names.add(key)
+
+            results.append(
+                {
+                    "name": name,
+                    "value": value,
+                    "unit": unit,
+                    "ref_low": ref_low,
+                    "ref_high": ref_high,
+                    "raw_value": raw_value,
+                }
+            )
+
+    return results
+
+
 # ── Сопоставление со справочником ────────────────────────────────────
 
 
+def _normalize_name(s: str) -> str:
+    """Нормализация имени для сопоставления: регистр, ё→е, убираем дефисы."""
+    return (
+        s.lower()
+        .strip()
+        .replace("ё", "е")
+        .replace("-", "")
+        .replace("–", "")
+        .replace("—", "")
+    )
+
+
 def _build_synonym_index(metrics: List[Metric]) -> List[Tuple[str, int, str]]:
-    """Индекс: список (нижний_синоним, metric_id, metric_name)."""
+    """Индекс: список (нормализованный_синоним, metric_id, metric_name)."""
     index: List[Tuple[str, int, str]] = []
     for m in metrics:
-        index.append((m.name.lower().strip(), m.id, m.name))
+        index.append((_normalize_name(m.name), m.id, m.name))
         if m.synonyms:
             for syn in re.split(r"[,;\n]", m.synonyms):
                 syn = syn.strip()
                 if syn:
-                    index.append((syn.lower().strip(), m.id, m.name))
+                    index.append((_normalize_name(syn), m.id, m.name))
     return index
+
+
+# Названия, которые являются соотношениями (не отдельными показателями).
+# Их нельзя сопоставлять по частичному вхождению с простыми показателями
+# (иначе «Альбумин-глобулиновое соотношение» ложно совпадёт с «Альбумин»).
+_RATIO_KEYWORDS = ("соотношение", "отношение", "ratio")
+
+
+def _edit_distance(a: str, b: str) -> int:
+    """Расстояние Левенштейна (для поиска опечаток)."""
+    if a == b:
+        return 0
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(
+                min(
+                    prev[j] + 1,  # удаление
+                    cur[j - 1] + 1,  # вставка
+                    prev[j - 1] + (ca != cb),  # замена
+                )
+            )
+        prev = cur
+    return prev[-1]
 
 
 def _match_metric(
@@ -386,12 +573,20 @@ def _match_metric(
     Возвращает (metric_id, confidence) где confidence: "high" или "low".
     При неоднозначном соответствии возвращает (None, "low").
     """
-    name_lower = parsed_name.lower().strip()
+    name_lower = _normalize_name(parsed_name)
+    if not name_lower:
+        return None, "low"
 
     # Точное совпадение
-    exact = [(idx[1]) for idx in synonym_index if idx[0] == name_lower]
+    exact = [idx[1] for idx in synonym_index if idx[0] == name_lower]
     if len(exact) == 1:
         return exact[0], "high"
+    if len(exact) > 1:
+        return None, "low"
+
+    # Соотношения (напр. «Соотношение Na/K») не сопоставляем по частичному вхождению
+    if any(kw in name_lower for kw in _RATIO_KEYWORDS):
+        return None, "low"
 
     # Частичное вхождение (имя показателя содержит синоним или наоборот)
     partial_matches = set()
@@ -407,6 +602,20 @@ def _match_metric(
         # Неоднозначное соответствие — не объединяем
         return None, "low"
 
+    # Небольшие опечатки (напр. «Аланинаминотрасфераза» вместо
+    # «Аланинаминотрансфераза») — расстояние Левенштейна ≤ 1.
+    if len(name_lower) >= 6:
+        fuzzy_matches = set()
+        for syn, metric_id, metric_name in synonym_index:
+            if len(syn) < 6:
+                continue
+            if abs(len(syn) - len(name_lower)) > 1:
+                continue
+            if _edit_distance(syn, name_lower) <= 1:
+                fuzzy_matches.add(metric_id)
+        if len(fuzzy_matches) == 1:
+            return fuzzy_matches.pop(), "low"
+
     return None, "low"
 
 
@@ -421,8 +630,19 @@ async def parse_document(
 ) -> ImportPreview:
     """Полный парсинг документа. Возвращает ImportPreview для подтверждения."""
 
-    # Извлекаем текст
-    text = extract_text(file_path)
+    # Извлекаем текст и таблицы (для PDF). Таблицы дают надёжное разделение
+    # колонок «название / результат / референс».
+    path = str(file_path)
+    text = ""
+    tables: List = []
+    if path.lower().endswith(".pdf"):
+        text, tables = _extract_pdf_text_and_tables(file_path)
+        if len(text) < 50:
+            text_ocr = _ocr_pdf(file_path)
+            if text_ocr:
+                text = text_ocr
+    else:
+        text = extract_text(file_path)
 
     # Хеш файла
     file_hash = compute_file_hash(file_bytes)
@@ -450,8 +670,11 @@ async def parse_document(
     metrics = list(metrics_result.scalars().all())
     synonym_index = _build_synonym_index(metrics)
 
-    # Парсинг строк
-    parsed_lines = _parse_metric_lines(text)
+    # Парсинг: сначала таблицы (надёжно), затем текст как запасной вариант
+    # (для сканов/OCR, где таблицы не извлекаются).
+    parsed_lines = _parse_metric_tables(tables)
+    if not parsed_lines:
+        parsed_lines = _parse_metric_lines(text)
 
     results: List[MetricResultInput] = []
     confidence: dict[int, str] = {}  # индекс → "high"/"low"

@@ -1,6 +1,6 @@
 """Pydantic-схемы: справочник показателей."""
 
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -29,3 +29,11 @@ class MetricOut(MetricBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class MetricImportResult(BaseModel):
+    """Результат массового импорта показателей из CSV."""
+
+    created: int
+    skipped: int
+    errors: List[str] = []

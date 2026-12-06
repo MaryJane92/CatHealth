@@ -5,7 +5,7 @@
  * — архивирование (мягкое удаление);
  * — переключатель «показывать архив».
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Typography,
   Button,
@@ -52,26 +52,6 @@ export function AnimalsPage() {
   const archiveM = useArchiveAnimal();
   const deleteM = useDeleteAnimal();
 
-  // Слушаем событие удаления из модалки (кнопка «Удалить»)
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const id = (e as CustomEvent<number>).detail;
-      modal.confirm({
-        title: "Подтвердите удаление",
-        content: "Действие необратимо. Все данные животного будут потеряны.",
-        okText: "Удалить",
-        okButtonProps: { danger: true },
-        cancelText: "Отмена",
-        onOk: () => {
-          deleteM.mutate(id);
-          if (selectedAnimalId === id) setSelectedAnimalId(null);
-        },
-      });
-    };
-    window.addEventListener("animal-delete", handler);
-    return () => window.removeEventListener("animal-delete", handler);
-  }, [deleteM, selectedAnimalId, setSelectedAnimalId, modal]);
-
   const openCreate = () => {
     setEditing(null);
     setModalOpen(true);
@@ -105,6 +85,21 @@ export function AnimalsPage() {
 
   const handleArchiveToggle = (a: Animal) => {
     archiveM.mutate({ id: a.id, archived: !a.is_archived });
+  };
+
+  const handleDeleteAnimal = (a: Animal) => {
+    modal.confirm({
+      title: "Удалить карточку безвозвратно?",
+      content: `Животное «${a.name}» будет удалено вместе со всеми данными.`,
+      okText: "Удалить",
+      cancelText: "Отмена",
+      okButtonProps: { danger: true },
+      onOk: () => {
+        if (selectedAnimalId === a.id) setSelectedAnimalId(null);
+        setModalOpen(false);
+        deleteM.mutate(a.id);
+      },
+    });
   };
 
   return (
@@ -222,6 +217,7 @@ export function AnimalsPage() {
         animal={editing}
         onCancel={() => setModalOpen(false)}
         onSubmit={handleSubmit}
+        onDelete={handleDeleteAnimal}
         loading={
           createM.isPending || updateM.isPending || deleteM.isPending
         }

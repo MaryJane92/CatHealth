@@ -8,6 +8,7 @@
 import { Table, Button, InputNumber, Input, Select, Space, Empty } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useMetricsQuery } from "@/hooks/useMetrics";
+import { parseValueInput, valueToDisplay } from "@/utils/value";
 import type { MetricResultInput } from "@/types";
 
 interface Props {
@@ -80,12 +81,19 @@ export function ResultsEditor({ value, onChange }: Props) {
       key: "value",
       width: 120,
       render: (_: unknown, row: MetricResultInput, index: number) => (
-        <InputNumber
-          value={row.value ?? undefined}
-          step={0.01}
+        <Input
+          value={valueToDisplay(row.raw_value, row.value)}
           style={{ width: "100%" }}
-          placeholder="0.0"
-          onChange={(v) => updateRow(index, { value: v ?? null })}
+          placeholder="0.0 / 30:1"
+          onChange={(e) => {
+            const text = e.target.value;
+            const num = parseValueInput(text);
+            if (text.trim() === "") {
+              updateRow(index, { value: null, raw_value: null });
+            } else {
+              updateRow(index, { value: num, raw_value: text });
+            }
+          }}
         />
       ),
     },

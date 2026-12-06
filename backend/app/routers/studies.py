@@ -174,7 +174,10 @@ async def update_study(
 
     await db.commit()
 
-    # Перечитываем с полными связями
+    # Перечитываем с полными связями.
+    # populate_existing=True заставляет перезаполнить уже загруженные в identity
+    # map объекты (study и его metric_results) новыми loader-опциями — иначе
+    # связь metric останется «ленивой» и доступ к ней вызовет MissingGreenlet.
     stmt_full = (
         select(Study)
         .options(
@@ -182,6 +185,7 @@ async def update_study(
             selectinload(Study.documents),
         )
         .where(Study.id == study_id)
+        .execution_options(populate_existing=True)
     )
     result = await db.execute(stmt_full)
     study = result.scalars().first()
