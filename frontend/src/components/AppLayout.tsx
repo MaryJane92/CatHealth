@@ -7,9 +7,7 @@ import {
   HeartOutlined,
   DashboardOutlined,
   ExperimentOutlined,
-  FileSearchOutlined,
-  AppstoreOutlined,
-  CloudUploadOutlined,
+  BookOutlined,
   FolderOpenOutlined,
   MailOutlined,
   DatabaseOutlined,
@@ -20,13 +18,14 @@ const { Sider, Content } = Layout;
 
 const menuItems = [
   { key: "/animals", icon: <HeartOutlined />, label: "Животные" },
-  { key: "/weight", icon: <DashboardOutlined />, label: "Вес" },
   { key: "/studies/new", icon: <ExperimentOutlined />, label: "Ввод анализов" },
-  { key: "/metrics", icon: <AppstoreOutlined />, label: "Показатели" },
-  { key: "/studies", icon: <FileSearchOutlined />, label: "История" },
+  { key: "/references", icon: <BookOutlined />, label: "Справочники" },
   { key: "/dashboard", icon: <DashboardOutlined />, label: "Дашборд" },
-  { key: "/import", icon: <CloudUploadOutlined />, label: "Импорт" },
-  { key: "/documents", icon: <FolderOpenOutlined />, label: "Документы" },
+  {
+    key: "/documents",
+    icon: <FolderOpenOutlined />,
+    label: "Загруженные документы",
+  },
   { key: "/backup", icon: <DatabaseOutlined />, label: "Бэкап" },
   { key: "/mail", icon: <MailOutlined />, label: "Яндекс.Почта" },
 ];
@@ -57,12 +56,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         style={{ overflow: "auto", height: "100vh", position: "sticky", top: 0 }}
       >
         <div
+          onClick={() => navigate("/animals")}
           style={{
             color: "#fff",
             fontSize: 16,
             fontWeight: 700,
             padding: "16px 24px",
             whiteSpace: "nowrap",
+            cursor: "pointer",
           }}
         >
           🐱 Cat Health

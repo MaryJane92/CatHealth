@@ -78,8 +78,10 @@ from app.routers import (  # noqa: E402
     animals,
     backup,
     dashboard,
+    diagnostics,
     documents,
     imports,
+    infections,
     mail,
     metrics,
     studies,
@@ -95,3 +97,5 @@ app.include_router(dashboard.router, prefix="/api", tags=["dashboard"])
 app.include_router(imports.router, prefix="/api", tags=["import"])
 app.include_router(backup.router, prefix="/api", tags=["backup"])
 app.include_router(mail.router, prefix="/api", tags=["mail"])
+app.include_router(diagnostics.router, prefix="/api", tags=["diagnostics"])
+app.include_router(infections.router, prefix="/api", tags=["infections"])

@@ -1,0 +1,825 @@
+INFO:     Started server process [6948]
+INFO:     Waiting for application startup.
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("animals")
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("weight_measurements")
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("metrics")
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("studies")
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("metric_results")
+2026-12-06 21:58:02,669 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("documents")
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("dashboard_settings")
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("import_history")
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("diagnostics")
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("infections")
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-12-06 21:58:02,685 INFO sqlalchemy.engine.Engine COMMIT
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2026-12-06 21:58:13,165 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 21:58:13,179 INFO sqlalchemy.engine.Engine SELECT diagnostics.id, diagnostics.name, diagnostics.synonyms, diagnostics.category, diagnostics.unit, diagnostics.alternative_units, diagnostics.created_at, diagnostics.updated_at 
+FROM diagnostics ORDER BY diagnostics.name
+2026-12-06 21:58:13,179 INFO sqlalchemy.engine.Engine [generated in 0.00015s] ()
+2026-12-06 21:58:13,179 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:56265 - "GET /api/diagnostics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56278 - "GET /openapi.json HTTP/1.1" 200 OK
+2026-12-06 21:58:30,579 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 21:58:30,580 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash = ?
+2026-12-06 21:58:30,580 INFO sqlalchemy.engine.Engine [generated in 0.00015s] ('bf780d1105e7cbb81732af82d45fa3c8a359a130cb5cc6083abdf296e1445e2a',)
+2026-12-06 21:58:30,585 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:49283 - "POST /api/import/attach HTTP/1.1" 200 OK
+2026-12-06 22:00:21,722 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:21,722 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:00:21,722 INFO sqlalchemy.engine.Engine [generated in 0.00020s] (6,)
+2026-12-06 22:00:21,722 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50228 - "GET /api/animals/6 HTTP/1.1" 200 OK
+2026-12-06 22:00:21,803 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:21,803 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics ORDER BY metrics.name
+2026-12-06 22:00:21,803 INFO sqlalchemy.engine.Engine [generated in 0.00018s] ()
+2026-12-06 22:00:21,803 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50229 - "GET /api/metrics HTTP/1.1" 200 OK
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine SELECT dashboard_settings.id AS dashboard_settings_id, dashboard_settings.settings_json AS dashboard_settings_settings_json, dashboard_settings.created_at AS dashboard_settings_created_at, dashboard_settings.updated_at AS dashboard_settings_updated_at 
+FROM dashboard_settings 
+WHERE dashboard_settings.id = ?
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine [generated in 0.00013s] (1,)
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine [generated in 0.00019s] (6,)
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50230 - "GET /api/dashboard/settings HTTP/1.1" 200 OK
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:00:21,811 INFO sqlalchemy.engine.Engine [generated in 0.00018s] (13, 27, 28, 14, 15, 16, 10, 12, 17, 18, 19, 20, 21, 22, 11, 23, 24, 25, 26)
+2026-12-06 22:00:21,822 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:00:21,822 INFO sqlalchemy.engine.Engine [generated in 0.00016s] (13, 27, 28, 14, 15, 16, 10, 12, 17, 18, 19, 20, 21, 22, 11, 23, 24, 25, 26)
+2026-12-06 22:00:21,827 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:00:21,827 INFO sqlalchemy.engine.Engine [generated in 0.00018s] (1, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51)
+2026-12-06 22:00:21,832 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50231 - "GET /api/dashboard/data?animal_id=6 HTTP/1.1" 200 OK
+2026-12-06 22:00:21,844 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:21,844 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:00:21,844 INFO sqlalchemy.engine.Engine [cached since 0.03471s ago] (6,)
+2026-12-06 22:00:21,851 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:00:21,851 INFO sqlalchemy.engine.Engine [cached since 0.03203s ago] (13, 27, 28, 14, 15, 16, 10, 12, 17, 18, 19, 20, 21, 22, 11, 23, 24, 25, 26)
+2026-12-06 22:00:21,853 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:00:21,853 INFO sqlalchemy.engine.Engine [cached since 0.03042s ago] (13, 27, 28, 14, 15, 16, 10, 12, 17, 18, 19, 20, 21, 22, 11, 23, 24, 25, 26)
+2026-12-06 22:00:21,853 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:00:21,853 INFO sqlalchemy.engine.Engine [cached since 0.03013s ago] (1, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51)
+2026-12-06 22:00:21,860 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50232 - "GET /api/dashboard/data?animal_id=6&metric_ids%5B%5D=6&metric_ids%5B%5D=5 HTTP/1.1" 200 OK
+2026-12-06 22:00:23,878 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:23,879 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at DESC
+2026-12-06 22:00:23,879 INFO sqlalchemy.engine.Engine [generated in 0.00018s] (6,)
+2026-12-06 22:00:23,881 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50234 - "GET /api/studies?animal_id=6&sort=performed_at_desc HTTP/1.1" 200 OK
+2026-12-06 22:00:23,887 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:23,887 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history ORDER BY import_history.imported_at DESC
+2026-12-06 22:00:23,887 INFO sqlalchemy.engine.Engine [generated in 0.00015s] ()
+2026-12-06 22:00:23,889 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:52091 - "GET /api/import/history HTTP/1.1" 200 OK
+2026-12-06 22:00:37,932 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:37,932 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash = ?
+2026-12-06 22:00:37,932 INFO sqlalchemy.engine.Engine [cached since 127.4s ago] ('65c481660621ad6498b609022e03364e42689300ef2a0022ac582b1135739c98',)
+2026-12-06 22:00:38,360 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals
+2026-12-06 22:00:38,360 INFO sqlalchemy.engine.Engine [generated in 0.00021s] ()
+2026-12-06 22:00:38,360 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics
+2026-12-06 22:00:38,360 INFO sqlalchemy.engine.Engine [generated in 0.00019s] ()
+2026-12-06 22:00:38,376 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:53884 - "POST /api/import/upload HTTP/1.1" 200 OK
+2026-12-06 22:00:38,578 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:38,578 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals ORDER BY animals.name
+2026-12-06 22:00:38,578 INFO sqlalchemy.engine.Engine [generated in 0.00011s] ()
+2026-12-06 22:00:38,579 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:56118 - "GET /api/animals?include_archived=true HTTP/1.1" 200 OK
+2026-12-06 22:00:38,595 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:00:38,595 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics ORDER BY metrics.name
+2026-12-06 22:00:38,595 INFO sqlalchemy.engine.Engine [cached since 16.79s ago] ()
+2026-12-06 22:00:38,597 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:64092 - "GET /api/metrics HTTP/1.1" 200 OK
+2026-12-06 22:01:14,209 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:14,209 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash = ?
+2026-12-06 22:01:14,209 INFO sqlalchemy.engine.Engine [cached since 163.6s ago] ('8ec74b6e0a92cd6567c9ef20983bb78c33227c43e40c23b2e28b5ba2e6f22c31',)
+2026-12-06 22:01:14,209 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:64341 - "POST /api/import/attach HTTP/1.1" 200 OK
+2026-12-06 22:01:17,095 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:17,095 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash = ?
+2026-12-06 22:01:17,095 INFO sqlalchemy.engine.Engine [cached since 166.5s ago] ('499e002c91752c99dde321a60b295d2d75ec3886872fc4cfb7687e0b97a662c2',)
+2026-12-06 22:01:17,095 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:55202 - "POST /api/import/attach HTTP/1.1" 200 OK
+2026-12-06 22:01:20,110 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:20,110 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash IN (?, ?, ?)
+2026-12-06 22:01:20,110 INFO sqlalchemy.engine.Engine [generated in 0.00022s] ('65c481660621ad6498b609022e03364e42689300ef2a0022ac582b1135739c98', '8ec74b6e0a92cd6567c9ef20983bb78c33227c43e40c23b2e28b5ba2e6f22c31', '499e002c91752c99dde321a60b295d2d75ec3886872fc4cfb7687e0b97a662c2')
+2026-12-06 22:01:20,110 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:01:20,110 INFO sqlalchemy.engine.Engine [cached since 58.39s ago] (6,)
+2026-12-06 22:01:20,110 INFO sqlalchemy.engine.Engine INSERT INTO studies (animal_id, collected_at, performed_at, study_type, laboratory, comment, source_document) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:01:20,110 INFO sqlalchemy.engine.Engine [generated in 0.00017s] (6, '2025-09-08', '2025-09-08', 'Диагностика', None, 'Причина обращения: Компьютерная томография + неселективная ангиография (онкопоиск).\nПроведенная диагностика, технические или лечебные работы: Опреде ... (2843 characters truncated) ... полнительных методов диагностики и требует консультации ветеринарного врача\nклинической специальности.\nРекомендован прием лечащего врача клинициста', '13455427_Zakluchenie_veterinarnogo_vracha_KT_tomografii_207447_2025_6250_ot_08_09_2025.pdf')
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine INSERT INTO documents (animal_id, study_date, document_type, filename, study_id) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine [generated in 0.00009s (insertmanyvalues) 1/3 (ordered; batch not supported)] (6, '2025-09-08', 'Диагностика', 'animal_6_c4b9cd11c55b4d70aa5887be39191cd7.pdf', 29)
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine INSERT INTO documents (animal_id, study_date, document_type, filename, study_id) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine [insertmanyvalues 2/3 (ordered; batch not supported)] (6, '2025-09-08', 'Фото', 'animal_6_6a2bd61515db4c5fa375869bcea78329.png', 29)
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine INSERT INTO documents (animal_id, study_date, document_type, filename, study_id) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine [insertmanyvalues 3/3 (ordered; batch not supported)] (6, '2025-09-08', 'Фото', 'animal_6_9563978a7e9a4575bed58f4748339684.png', 29)
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine INSERT INTO import_history (filename, file_hash, file_path, status, message, study_id, animal_id, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine [generated in 0.00010s (insertmanyvalues) 1/3 (ordered; batch not supported)] ('13455427_Zakluchenie_veterinarnogo_vracha_KT_tomografii_207447_2025_6250_ot_08_09_2025.pdf', '65c481660621ad6498b609022e03364e42689300ef2a0022ac582b1135739c98', 'animal_6_c4b9cd11c55b4d70aa5887be39191cd7.pdf', 'success', None, 29, 6, '2026-12-06 19:01:20.126966')
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine INSERT INTO import_history (filename, file_hash, file_path, status, message, study_id, animal_id, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine [insertmanyvalues 2/3 (ordered; batch not supported)] ('Snimok_ekrana_2025-09-08_225849.png', '8ec74b6e0a92cd6567c9ef20983bb78c33227c43e40c23b2e28b5ba2e6f22c31', 'animal_6_6a2bd61515db4c5fa375869bcea78329.png', 'success', None, 29, 6, '2026-12-06 19:01:20.126966')
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine INSERT INTO import_history (filename, file_hash, file_path, status, message, study_id, animal_id, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine [insertmanyvalues 3/3 (ordered; batch not supported)] ('Snimok_ekrana_2025-09-08_225815.png', '499e002c91752c99dde321a60b295d2d75ec3886872fc4cfb7687e0b97a662c2', 'animal_6_9563978a7e9a4575bed58f4748339684.png', 'success', None, 29, 6, '2026-12-06 19:01:20.126966')
+2026-12-06 22:01:20,126 INFO sqlalchemy.engine.Engine COMMIT
+INFO:     127.0.0.1:55771 - "POST /api/import/confirm HTTP/1.1" 200 OK
+2026-12-06 22:01:20,351 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:20,351 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at DESC
+2026-12-06 22:01:20,351 INFO sqlalchemy.engine.Engine [cached since 56.47s ago] (6,)
+2026-12-06 22:01:20,353 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:65003 - "GET /api/studies?animal_id=6&sort=performed_at_desc HTTP/1.1" 200 OK
+2026-12-06 22:01:20,383 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:20,384 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history ORDER BY import_history.imported_at DESC
+2026-12-06 22:01:20,384 INFO sqlalchemy.engine.Engine [cached since 56.5s ago] ()
+2026-12-06 22:01:20,385 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:53554 - "GET /api/import/history HTTP/1.1" 200 OK
+2026-12-06 22:01:24,282 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:24,282 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals ORDER BY animals.name
+2026-12-06 22:01:24,282 INFO sqlalchemy.engine.Engine [cached since 45.7s ago] ()
+2026-12-06 22:01:24,282 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:53742 - "GET /api/animals?include_archived=true HTTP/1.1" 200 OK
+2026-12-06 22:01:24,282 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:24,287 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.id = ?
+2026-12-06 22:01:24,287 INFO sqlalchemy.engine.Engine [generated in 0.00012s] (29,)
+2026-12-06 22:01:24,287 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?)
+2026-12-06 22:01:24,287 INFO sqlalchemy.engine.Engine [cached since 62.47s ago] (29,)
+2026-12-06 22:01:24,287 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?)
+2026-12-06 22:01:24,287 INFO sqlalchemy.engine.Engine [cached since 62.47s ago] (29,)
+2026-12-06 22:01:24,292 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:53743 - "GET /api/studies/29 HTTP/1.1" 200 OK
+2026-12-06 22:01:29,304 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:29,304 INFO sqlalchemy.engine.Engine SELECT documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.study_id AS documents_study_id, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.id = ?
+2026-12-06 22:01:29,304 INFO sqlalchemy.engine.Engine [generated in 0.00018s] (28,)
+2026-12-06 22:01:29,341 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:55143 - "GET /api/documents/28/file HTTP/1.1" 200 OK
+2026-12-06 22:01:31,772 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:31,774 INFO sqlalchemy.engine.Engine SELECT documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.study_id AS documents_study_id, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.id = ?
+2026-12-06 22:01:31,774 INFO sqlalchemy.engine.Engine [cached since 2.469s ago] (29,)
+2026-12-06 22:01:31,775 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:53492 - "GET /api/documents/29/file HTTP/1.1" 200 OK
+2026-12-06 22:01:38,784 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:38,784 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at DESC
+2026-12-06 22:01:38,784 INFO sqlalchemy.engine.Engine [cached since 74.9s ago] (6,)
+2026-12-06 22:01:38,786 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:49497 - "GET /api/studies?animal_id=6&sort=performed_at_desc HTTP/1.1" 200 OK
+2026-12-06 22:01:38,801 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:38,801 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history ORDER BY import_history.imported_at DESC
+2026-12-06 22:01:38,801 INFO sqlalchemy.engine.Engine [cached since 74.92s ago] ()
+2026-12-06 22:01:38,801 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:38,807 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:01:38,808 INFO sqlalchemy.engine.Engine [cached since 77.08s ago] (6,)
+2026-12-06 22:01:38,808 INFO sqlalchemy.engine.Engine ROLLBACK
+2026-12-06 22:01:38,808 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:64285 - "GET /api/import/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64286 - "GET /api/animals/6 HTTP/1.1" 200 OK
+2026-12-06 22:01:51,940 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:51,940 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash = ?
+2026-12-06 22:01:51,940 INFO sqlalchemy.engine.Engine [cached since 201.4s ago] ('e4a8a4d4c7f3029ad7afd877922f22a6b4d7847525c650201c89ff24db5d2123',)
+2026-12-06 22:01:52,341 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals
+2026-12-06 22:01:52,341 INFO sqlalchemy.engine.Engine [cached since 73.99s ago] ()
+2026-12-06 22:01:52,341 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics
+2026-12-06 22:01:52,341 INFO sqlalchemy.engine.Engine [cached since 73.99s ago] ()
+2026-12-06 22:01:52,361 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:61185 - "POST /api/import/upload HTTP/1.1" 200 OK
+2026-12-06 22:01:52,576 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:52,576 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals ORDER BY animals.name
+2026-12-06 22:01:52,576 INFO sqlalchemy.engine.Engine [cached since 74s ago] ()
+2026-12-06 22:01:52,576 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:55517 - "GET /api/animals?include_archived=true HTTP/1.1" 200 OK
+2026-12-06 22:01:52,599 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:01:52,599 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics ORDER BY metrics.name
+2026-12-06 22:01:52,599 INFO sqlalchemy.engine.Engine [cached since 90.79s ago] ()
+2026-12-06 22:01:52,601 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:53601 - "GET /api/metrics HTTP/1.1" 200 OK
+2026-12-06 22:03:19,360 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:03:19,362 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash = ?
+2026-12-06 22:03:19,362 INFO sqlalchemy.engine.Engine [cached since 288.8s ago] ('59ccb661ffd3044c71fed7c840d181e8b1a9215c58b3b40e6eb79b7869d8345e',)
+2026-12-06 22:03:19,774 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash = ?
+2026-12-06 22:03:19,774 INFO sqlalchemy.engine.Engine [cached since 289.2s ago] ('e6d52221a91237139363a79a6c9a32a57b5537934b6293c7ea8ac3d1d95f2a68',)
+2026-12-06 22:03:19,775 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:60493 - "POST /api/import/attach HTTP/1.1" 200 OK
+2026-12-06 22:03:47,298 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:03:47,298 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash IN (?, ?, ?)
+2026-12-06 22:03:47,298 INFO sqlalchemy.engine.Engine [cached since 147.2s ago] ('e4a8a4d4c7f3029ad7afd877922f22a6b4d7847525c650201c89ff24db5d2123', '59ccb661ffd3044c71fed7c840d181e8b1a9215c58b3b40e6eb79b7869d8345e', 'e6d52221a91237139363a79a6c9a32a57b5537934b6293c7ea8ac3d1d95f2a68')
+2026-12-06 22:03:47,299 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:03:47,300 INFO sqlalchemy.engine.Engine [cached since 205.6s ago] (6,)
+2026-12-06 22:03:47,300 INFO sqlalchemy.engine.Engine INSERT INTO studies (animal_id, collected_at, performed_at, study_type, laboratory, comment, source_document) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:03:47,300 INFO sqlalchemy.engine.Engine [cached since 147.2s ago] (6, '2026-01-16', '2026-01-16', 'Диагностика', None, 'Причина обращения: Томограф PHILIPS MX16, спиральная компьютерная томография, реконструкции\nвыполнены в аксиальной / сагиттальной / корональной плос ... (4117 characters truncated) ... льным методом диагностики и не заменяет клинический диагноз.\nИнтерпретация результатов требует участия ветеринарного врача клинической специальности', '13939525_Zakluchenie_veterinarnogo_vracha_KT_tomografii_207447_2026_109_ot_16_01_2026.pdf')
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine INSERT INTO documents (animal_id, study_date, document_type, filename, study_id) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine [cached since 147.2s ago (insertmanyvalues) 1/3 (ordered; batch not supported)] (6, '2026-01-16', 'Диагностика', 'animal_6_494bf864ec134b3bbcb3dbea139f7bbb.pdf', 30)
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine INSERT INTO documents (animal_id, study_date, document_type, filename, study_id) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine [insertmanyvalues 2/3 (ordered; batch not supported)] (6, '2026-01-16', 'Фото', 'animal_6_d542f1eda6234f74861868912d4ca9b4.png', 30)
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine INSERT INTO documents (animal_id, study_date, document_type, filename, study_id) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine [insertmanyvalues 3/3 (ordered; batch not supported)] (6, '2026-01-16', 'Фото', 'animal_6_fc3995811e3340a9ae6e147789dd4c8d.png', 30)
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine INSERT INTO import_history (filename, file_hash, file_path, status, message, study_id, animal_id, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine [cached since 147.2s ago (insertmanyvalues) 1/3 (ordered; batch not supported)] ('13939525_Zakluchenie_veterinarnogo_vracha_KT_tomografii_207447_2026_109_ot_16_01_2026.pdf', 'e4a8a4d4c7f3029ad7afd877922f22a6b4d7847525c650201c89ff24db5d2123', 'animal_6_494bf864ec134b3bbcb3dbea139f7bbb.pdf', 'success', None, 30, 6, '2026-12-06 19:03:47.304863')
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine INSERT INTO import_history (filename, file_hash, file_path, status, message, study_id, animal_id, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine [insertmanyvalues 2/3 (ordered; batch not supported)] ('Snimok_ekrana_2026-01-16_235815.png', '59ccb661ffd3044c71fed7c840d181e8b1a9215c58b3b40e6eb79b7869d8345e', 'animal_6_d542f1eda6234f74861868912d4ca9b4.png', 'success', None, 30, 6, '2026-12-06 19:03:47.304863')
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine INSERT INTO import_history (filename, file_hash, file_path, status, message, study_id, animal_id, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine [insertmanyvalues 3/3 (ordered; batch not supported)] ('Snimok_ekrana_2026-01-16_235912.png', 'e6d52221a91237139363a79a6c9a32a57b5537934b6293c7ea8ac3d1d95f2a68', 'animal_6_fc3995811e3340a9ae6e147789dd4c8d.png', 'success', None, 30, 6, '2026-12-06 19:03:47.304863')
+2026-12-06 22:03:47,304 INFO sqlalchemy.engine.Engine COMMIT
+INFO:     127.0.0.1:57296 - "POST /api/import/confirm HTTP/1.1" 200 OK
+2026-12-06 22:03:47,456 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:03:47,456 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at DESC
+2026-12-06 22:03:47,456 INFO sqlalchemy.engine.Engine [cached since 203.6s ago] (6,)
+2026-12-06 22:03:47,456 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:51882 - "GET /api/studies?animal_id=6&sort=performed_at_desc HTTP/1.1" 200 OK
+2026-12-06 22:03:47,495 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:03:47,495 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history ORDER BY import_history.imported_at DESC
+2026-12-06 22:03:47,496 INFO sqlalchemy.engine.Engine [cached since 203.6s ago] ()
+2026-12-06 22:03:47,497 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:57371 - "GET /api/import/history HTTP/1.1" 200 OK
+2026-12-06 22:03:59,804 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:03:59,804 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:03:59,804 INFO sqlalchemy.engine.Engine [cached since 218.1s ago] (6,)
+2026-12-06 22:03:59,804 INFO sqlalchemy.engine.Engine SELECT weight_measurements.id, weight_measurements.animal_id, weight_measurements.measured_at, weight_measurements.value_kg, weight_measurements.created_at, weight_measurements.updated_at 
+FROM weight_measurements 
+WHERE weight_measurements.animal_id = ? ORDER BY weight_measurements.measured_at
+2026-12-06 22:03:59,804 INFO sqlalchemy.engine.Engine [generated in 0.00011s] (6,)
+2026-12-06 22:03:59,804 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:54251 - "GET /api/animals/6/weights HTTP/1.1" 200 OK
+2026-12-06 22:04:00,286 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:04:00,286 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics ORDER BY metrics.name
+2026-12-06 22:04:00,286 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] ()
+2026-12-06 22:04:00,286 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:61097 - "GET /api/metrics HTTP/1.1" 200 OK
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine SELECT dashboard_settings.id AS dashboard_settings_id, dashboard_settings.settings_json AS dashboard_settings_settings_json, dashboard_settings.created_at AS dashboard_settings_created_at, dashboard_settings.updated_at AS dashboard_settings_updated_at 
+FROM dashboard_settings 
+WHERE dashboard_settings.id = ?
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (1,)
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (6,)
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:61664 - "GET /api/dashboard/settings HTTP/1.1" 200 OK
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 30, 23, 24, 25, 26)
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:04:00,303 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 30, 23, 24, 25, 26)
+2026-12-06 22:04:00,319 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:04:00,319 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (1, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51)
+2026-12-06 22:04:00,319 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:61665 - "GET /api/dashboard/data?animal_id=6 HTTP/1.1" 200 OK
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (6,)
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 30, 23, 24, 25, 26)
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 30, 23, 24, 25, 26)
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:04:00,337 INFO sqlalchemy.engine.Engine [cached since 218.5s ago] (1, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51)
+2026-12-06 22:04:00,352 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:53065 - "GET /api/dashboard/data?animal_id=6&metric_ids%5B%5D=6&metric_ids%5B%5D=5 HTTP/1.1" 200 OK
+2026-12-06 22:04:42,806 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:04:42,807 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash = ?
+2026-12-06 22:04:42,807 INFO sqlalchemy.engine.Engine [cached since 372.2s ago] ('55688580c102259a4c45fcf4bf939912d03e070f51e9d1e4764b7c3df0711cb0',)
+2026-12-06 22:04:43,118 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals
+2026-12-06 22:04:43,118 INFO sqlalchemy.engine.Engine [cached since 244.8s ago] ()
+2026-12-06 22:04:43,118 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics
+2026-12-06 22:04:43,118 INFO sqlalchemy.engine.Engine [cached since 244.8s ago] ()
+2026-12-06 22:04:43,118 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:59728 - "POST /api/import/upload HTTP/1.1" 200 OK
+2026-12-06 22:04:43,280 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:04:43,280 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals ORDER BY animals.name
+2026-12-06 22:04:43,280 INFO sqlalchemy.engine.Engine [cached since 244.7s ago] ()
+2026-12-06 22:04:43,281 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:49930 - "GET /api/animals?include_archived=true HTTP/1.1" 200 OK
+2026-12-06 22:04:43,297 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:04:43,297 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics ORDER BY metrics.name
+2026-12-06 22:04:43,297 INFO sqlalchemy.engine.Engine [cached since 261.5s ago] ()
+2026-12-06 22:04:43,299 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:51899 - "GET /api/metrics HTTP/1.1" 200 OK
+2026-12-06 22:05:20,556 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:20,556 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history 
+WHERE import_history.file_hash IN (?)
+2026-12-06 22:05:20,558 INFO sqlalchemy.engine.Engine [cached since 240.4s ago] ('55688580c102259a4c45fcf4bf939912d03e070f51e9d1e4764b7c3df0711cb0',)
+2026-12-06 22:05:20,559 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:05:20,559 INFO sqlalchemy.engine.Engine [cached since 298.8s ago] (6,)
+2026-12-06 22:05:20,559 INFO sqlalchemy.engine.Engine INSERT INTO studies (animal_id, collected_at, performed_at, study_type, laboratory, comment, source_document) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,559 INFO sqlalchemy.engine.Engine [cached since 240.4s ago] (6, '2026-01-15', '2026-01-15', 'Клинический анализ крови', 'Ветеринарная лаборатория', None, 'Клинический анализ крови Профиль СТАНДАРТ Кошки №207447-2026534 от 15012026.pdf')
+2026-12-06 22:05:20,969 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,969 INFO sqlalchemy.engine.Engine [generated in 0.00016s] (1,)
+2026-12-06 22:05:20,969 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,969 INFO sqlalchemy.engine.Engine [cached since 0.001073s ago] (3,)
+2026-12-06 22:05:20,969 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,969 INFO sqlalchemy.engine.Engine [cached since 0.001834s ago] (4,)
+2026-12-06 22:05:20,983 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,983 INFO sqlalchemy.engine.Engine [cached since 0.00262s ago] (17,)
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [cached since 0.003427s ago] (7,)
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [cached since 0.004166s ago] (9,)
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [cached since 0.004914s ago] (10,)
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [cached since 0.005643s ago] (8,)
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id = ?
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [cached since 0.006367s ago] (3,)
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO documents (animal_id, study_date, document_type, filename, study_id) VALUES (?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [generated in 0.00011s] (6, '2026-01-15', 'Клинический анализ крови', 'animal_6_cba3f626eb804deabb9ec98eda9fabe8.pdf', 31)
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO import_history (filename, file_hash, file_path, status, message, study_id, animal_id, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [generated in 0.00017s] ('Клинический анализ крови Профиль СТАНДАРТ Кошки №207447-2026534 от 15012026.pdf', '55688580c102259a4c45fcf4bf939912d03e070f51e9d1e4764b7c3df0711cb0', 'animal_6_cba3f626eb804deabb9ec98eda9fabe8.pdf', 'success', None, 31, 6, '2026-12-06 19:05:20.984197')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [generated in 0.00011s (insertmanyvalues) 1/10 (ordered; batch not supported)] (31, 1, 161.0, 'г/л', 109.0, 177.5, '161,0')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 2/10 (ordered; batch not supported)] (31, 3, 11.0, 'х1012 /л', 7.1, 12.4, '11,0')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 3/10 (ordered; batch not supported)] (31, 4, 4.9, 'х109 /л', 3.2, 15.7, '4,9')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 4/10 (ordered; batch not supported)] (31, 17, 170.0, None, 230.0, 600.0, '170,0')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 5/10 (ordered; batch not supported)] (31, 17, 247.0, None, 230.0, 600.0, '247,0')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 6/10 (ordered; batch not supported)] (31, 7, 49.8, None, 32.9, 52.6, '49,8')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 7/10 (ordered; batch not supported)] (31, 9, 14.6, 'пг', 12.6, 17.2, '14,6')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 8/10 (ordered; batch not supported)] (31, 10, 32.3, 'г/л', 31.4, 35.0, '32,3')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 9/10 (ordered; batch not supported)] (31, 8, 45.3, 'фл', 37.3, 51.5, '45,3')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine INSERT INTO metric_results (study_id, metric_id, value, unit, ref_low, ref_high, raw_value) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine [insertmanyvalues 10/10 (ordered; batch not supported)] (31, 3, 0.0, 'кл/100 лейкоцитов', 0.0, 2.0, '0,0')
+2026-12-06 22:05:20,984 INFO sqlalchemy.engine.Engine COMMIT
+INFO:     127.0.0.1:54285 - "POST /api/import/confirm HTTP/1.1" 200 OK
+2026-12-06 22:05:21,208 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:21,208 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at DESC
+2026-12-06 22:05:21,208 INFO sqlalchemy.engine.Engine [cached since 297.3s ago] (6,)
+2026-12-06 22:05:21,210 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:52256 - "GET /api/studies?animal_id=6&sort=performed_at_desc HTTP/1.1" 200 OK
+2026-12-06 22:05:21,240 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:21,240 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history ORDER BY import_history.imported_at DESC
+2026-12-06 22:05:21,240 INFO sqlalchemy.engine.Engine [cached since 297.4s ago] ()
+2026-12-06 22:05:21,240 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:60694 - "GET /api/import/history HTTP/1.1" 200 OK
+2026-12-06 22:05:23,304 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:23,304 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals 
+WHERE animals.is_archived = 0 ORDER BY animals.name
+2026-12-06 22:05:23,304 INFO sqlalchemy.engine.Engine [generated in 0.00014s] ()
+2026-12-06 22:05:23,304 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:64942 - "GET /api/animals?include_archived=false HTTP/1.1" 200 OK
+2026-12-06 22:05:24,738 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:24,738 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics ORDER BY metrics.name
+2026-12-06 22:05:24,738 INFO sqlalchemy.engine.Engine [cached since 302.9s ago] ()
+2026-12-06 22:05:24,738 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50530 - "GET /api/metrics HTTP/1.1" 200 OK
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine SELECT dashboard_settings.id AS dashboard_settings_id, dashboard_settings.settings_json AS dashboard_settings_settings_json, dashboard_settings.created_at AS dashboard_settings_created_at, dashboard_settings.updated_at AS dashboard_settings_updated_at 
+FROM dashboard_settings 
+WHERE dashboard_settings.id = ?
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine [cached since 303s ago] (1,)
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine [cached since 302.9s ago] (6,)
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine [cached since 303s ago] (6,)
+2026-12-06 22:05:24,761 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:54938 - "GET /api/dashboard/settings HTTP/1.1" 200 OK
+2026-12-06 22:05:24,768 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:24,768 INFO sqlalchemy.engine.Engine [cached since 302.9s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 31, 30, 23, 24, 25, 26)
+2026-12-06 22:05:24,769 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:24,770 INFO sqlalchemy.engine.Engine [cached since 302.9s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 31, 30, 23, 24, 25, 26)
+2026-12-06 22:05:24,773 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:24,773 INFO sqlalchemy.engine.Engine [cached since 302.9s ago] (1, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51)
+2026-12-06 22:05:24,779 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:63008 - "GET /api/dashboard/data?animal_id=6 HTTP/1.1" 200 OK
+2026-12-06 22:05:24,782 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:63009 - "GET /api/animals/6 HTTP/1.1" 200 OK
+2026-12-06 22:05:24,790 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:24,790 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:05:24,790 INFO sqlalchemy.engine.Engine [cached since 303s ago] (6,)
+2026-12-06 22:05:24,793 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:24,793 INFO sqlalchemy.engine.Engine [cached since 303s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 31, 30, 23, 24, 25, 26)
+2026-12-06 22:05:24,793 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:24,793 INFO sqlalchemy.engine.Engine [cached since 303s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 31, 30, 23, 24, 25, 26)
+2026-12-06 22:05:24,797 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:24,797 INFO sqlalchemy.engine.Engine [cached since 303s ago] (1, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51)
+2026-12-06 22:05:24,805 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:52658 - "GET /api/dashboard/data?animal_id=6&metric_ids%5B%5D=6&metric_ids%5B%5D=5 HTTP/1.1" 200 OK
+2026-12-06 22:05:28,240 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:28,240 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:05:28,240 INFO sqlalchemy.engine.Engine [cached since 306.5s ago] (6,)
+2026-12-06 22:05:28,240 INFO sqlalchemy.engine.Engine SELECT weight_measurements.id, weight_measurements.animal_id, weight_measurements.measured_at, weight_measurements.value_kg, weight_measurements.created_at, weight_measurements.updated_at 
+FROM weight_measurements 
+WHERE weight_measurements.animal_id = ? ORDER BY weight_measurements.measured_at
+2026-12-06 22:05:28,240 INFO sqlalchemy.engine.Engine [cached since 88.44s ago] (6,)
+2026-12-06 22:05:28,240 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:56540 - "GET /api/animals/6/weights HTTP/1.1" 200 OK
+2026-12-06 22:05:31,442 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:31,442 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals 
+WHERE animals.is_archived = 0 ORDER BY animals.name
+2026-12-06 22:05:31,442 INFO sqlalchemy.engine.Engine [cached since 8.136s ago] ()
+2026-12-06 22:05:31,442 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:58488 - "GET /api/animals?include_archived=false HTTP/1.1" 200 OK
+2026-12-06 22:05:32,575 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:32,575 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:05:32,575 INFO sqlalchemy.engine.Engine [cached since 310.9s ago] (8,)
+2026-12-06 22:05:32,575 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:57559 - "GET /api/animals/8 HTTP/1.1" 200 OK
+2026-12-06 22:05:32,634 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:32,634 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics ORDER BY metrics.name
+2026-12-06 22:05:32,634 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] ()
+2026-12-06 22:05:32,634 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:32,634 INFO sqlalchemy.engine.Engine SELECT dashboard_settings.id AS dashboard_settings_id, dashboard_settings.settings_json AS dashboard_settings_settings_json, dashboard_settings.created_at AS dashboard_settings_created_at, dashboard_settings.updated_at AS dashboard_settings_updated_at 
+FROM dashboard_settings 
+WHERE dashboard_settings.id = ?
+2026-12-06 22:05:32,634 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (1,)
+2026-12-06 22:05:32,634 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (8,)
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (8,)
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine ROLLBACK
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:62911 - "GET /api/dashboard/settings HTTP/1.1" 200 OK
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (9, 4, 6, 3, 5, 7, 8)
+INFO:     127.0.0.1:64000 - "GET /api/metrics HTTP/1.1" 200 OK
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:32,640 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (1, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54)
+2026-12-06 22:05:32,650 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:65445 - "GET /api/dashboard/data?animal_id=8&metric_ids%5B%5D=6&metric_ids%5B%5D=5 HTTP/1.1" 200 OK
+2026-12-06 22:05:32,651 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:32,651 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:32,651 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:32,651 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:32,651 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:32,651 INFO sqlalchemy.engine.Engine [cached since 310.8s ago] (1, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54)
+2026-12-06 22:05:32,651 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:65444 - "GET /api/dashboard/data?animal_id=8 HTTP/1.1" 200 OK
+2026-12-06 22:05:33,493 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:33,493 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:05:33,493 INFO sqlalchemy.engine.Engine [cached since 311.8s ago] (8,)
+2026-12-06 22:05:33,493 INFO sqlalchemy.engine.Engine SELECT weight_measurements.id, weight_measurements.animal_id, weight_measurements.measured_at, weight_measurements.value_kg, weight_measurements.created_at, weight_measurements.updated_at 
+FROM weight_measurements 
+WHERE weight_measurements.animal_id = ? ORDER BY weight_measurements.measured_at
+2026-12-06 22:05:33,493 INFO sqlalchemy.engine.Engine [cached since 93.69s ago] (8,)
+2026-12-06 22:05:33,500 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:61315 - "GET /api/animals/8/weights HTTP/1.1" 200 OK
+2026-12-06 22:05:39,872 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:39,872 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at DESC
+2026-12-06 22:05:39,872 INFO sqlalchemy.engine.Engine [cached since 316s ago] (8,)
+2026-12-06 22:05:39,874 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:64026 - "GET /api/studies?animal_id=8&sort=performed_at_desc HTTP/1.1" 200 OK
+2026-12-06 22:05:39,877 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:39,878 INFO sqlalchemy.engine.Engine SELECT import_history.id, import_history.filename, import_history.file_hash, import_history.file_path, import_history.status, import_history.message, import_history.study_id, import_history.animal_id, import_history.imported_at, import_history.created_at, import_history.updated_at 
+FROM import_history ORDER BY import_history.imported_at DESC
+2026-12-06 22:05:39,878 INFO sqlalchemy.engine.Engine [cached since 316s ago] ()
+2026-12-06 22:05:39,879 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:62664 - "GET /api/import/history HTTP/1.1" 200 OK
+2026-12-06 22:05:46,288 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:46,288 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:05:46,288 INFO sqlalchemy.engine.Engine [cached since 324.5s ago] (8,)
+2026-12-06 22:05:46,288 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:46,288 INFO sqlalchemy.engine.Engine [cached since 324.5s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:46,291 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:46,291 INFO sqlalchemy.engine.Engine [cached since 324.5s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:46,291 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:46,291 INFO sqlalchemy.engine.Engine [cached since 324.5s ago] (1, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54)
+2026-12-06 22:05:46,291 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:49915 - "GET /api/dashboard/data?animal_id=8&metric_ids%5B%5D=5 HTTP/1.1" 200 OK
+2026-12-06 22:05:47,068 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:47,068 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:05:47,068 INFO sqlalchemy.engine.Engine [cached since 325.3s ago] (8,)
+2026-12-06 22:05:47,072 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:47,072 INFO sqlalchemy.engine.Engine [cached since 325.3s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:47,072 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:47,072 INFO sqlalchemy.engine.Engine [cached since 325.3s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:47,072 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:47,072 INFO sqlalchemy.engine.Engine [cached since 325.2s ago] (1, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54)
+2026-12-06 22:05:47,072 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50565 - "GET /api/dashboard/data?animal_id=8 HTTP/1.1" 200 OK
+2026-12-06 22:05:51,277 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:51,279 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:05:51,279 INFO sqlalchemy.engine.Engine [cached since 329.5s ago] (8,)
+2026-12-06 22:05:51,279 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:51,281 INFO sqlalchemy.engine.Engine [cached since 329.5s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:51,283 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:51,283 INFO sqlalchemy.engine.Engine [cached since 329.5s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:51,283 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:51,283 INFO sqlalchemy.engine.Engine [cached since 329.5s ago] (1, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54)
+2026-12-06 22:05:51,288 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:53024 - "GET /api/dashboard/data?animal_id=8&metric_ids%5B%5D=18 HTTP/1.1" 200 OK
+2026-12-06 22:05:56,223 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:56,223 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:05:56,223 INFO sqlalchemy.engine.Engine [cached since 334.4s ago] (8,)
+2026-12-06 22:05:56,225 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:56,225 INFO sqlalchemy.engine.Engine [cached since 334.4s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:56,226 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:56,226 INFO sqlalchemy.engine.Engine [cached since 334.4s ago] (9, 4, 6, 3, 5, 7, 8)
+2026-12-06 22:05:56,227 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:05:56,228 INFO sqlalchemy.engine.Engine [cached since 334.4s ago] (1, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51, 52, 53, 54)
+2026-12-06 22:05:56,230 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:62946 - "GET /api/dashboard/data?animal_id=8&metric_ids%5B%5D=18&metric_ids%5B%5D=19 HTTP/1.1" 200 OK
+2026-12-06 22:05:57,215 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:57,215 INFO sqlalchemy.engine.Engine SELECT dashboard_settings.id AS dashboard_settings_id, dashboard_settings.settings_json AS dashboard_settings_settings_json, dashboard_settings.created_at AS dashboard_settings_created_at, dashboard_settings.updated_at AS dashboard_settings_updated_at 
+FROM dashboard_settings 
+WHERE dashboard_settings.id = ?
+2026-12-06 22:05:57,215 INFO sqlalchemy.engine.Engine [cached since 335.4s ago] (1,)
+2026-12-06 22:05:57,215 INFO sqlalchemy.engine.Engine UPDATE dashboard_settings SET settings_json=?, updated_at=CURRENT_TIMESTAMP WHERE dashboard_settings.id = ?
+2026-12-06 22:05:57,215 INFO sqlalchemy.engine.Engine [generated in 0.00020s] ('{"animal_id":8,"metric_ids":[18,19],"period_from":null,"period_to":null}', 1)
+2026-12-06 22:05:57,215 INFO sqlalchemy.engine.Engine COMMIT
+2026-12-06 22:05:57,332 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:57,332 INFO sqlalchemy.engine.Engine SELECT dashboard_settings.id, dashboard_settings.settings_json, dashboard_settings.created_at, dashboard_settings.updated_at 
+FROM dashboard_settings 
+WHERE dashboard_settings.id = ?
+2026-12-06 22:05:57,332 INFO sqlalchemy.engine.Engine [generated in 0.00011s] (1,)
+2026-12-06 22:05:57,332 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:54558 - "PUT /api/dashboard/settings HTTP/1.1" 200 OK
+2026-12-06 22:05:57,361 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:05:57,361 INFO sqlalchemy.engine.Engine SELECT dashboard_settings.id AS dashboard_settings_id, dashboard_settings.settings_json AS dashboard_settings_settings_json, dashboard_settings.created_at AS dashboard_settings_created_at, dashboard_settings.updated_at AS dashboard_settings_updated_at 
+FROM dashboard_settings 
+WHERE dashboard_settings.id = ?
+2026-12-06 22:05:57,361 INFO sqlalchemy.engine.Engine [cached since 335.6s ago] (1,)
+2026-12-06 22:05:57,365 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:59664 - "GET /api/dashboard/settings HTTP/1.1" 200 OK
+2026-12-06 22:06:00,392 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:06:00,393 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals 
+WHERE animals.is_archived = 0 ORDER BY animals.name
+2026-12-06 22:06:00,393 INFO sqlalchemy.engine.Engine [cached since 37.08s ago] ()
+2026-12-06 22:06:00,394 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:49539 - "GET /api/animals?include_archived=false HTTP/1.1" 200 OK
+2026-12-06 22:06:01,151 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:06:01,152 INFO sqlalchemy.engine.Engine SELECT metrics.id, metrics.name, metrics.synonyms, metrics.category, metrics.unit, metrics.alternative_units, metrics.created_at, metrics.updated_at 
+FROM metrics ORDER BY metrics.name
+2026-12-06 22:06:01,152 INFO sqlalchemy.engine.Engine [cached since 339.3s ago] ()
+2026-12-06 22:06:01,153 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:52445 - "GET /api/metrics HTTP/1.1" 200 OK
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine SELECT dashboard_settings.id AS dashboard_settings_id, dashboard_settings.settings_json AS dashboard_settings_settings_json, dashboard_settings.created_at AS dashboard_settings_created_at, dashboard_settings.updated_at AS dashboard_settings_updated_at 
+FROM dashboard_settings 
+WHERE dashboard_settings.id = ?
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (1,)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (6,)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine SELECT animals.id AS animals_id, animals.name AS animals_name, animals.birth_date AS animals_birth_date, animals.sex AS animals_sex, animals.diagnoses AS animals_diagnoses, animals.is_archived AS animals_is_archived, animals.created_at AS animals_created_at, animals.updated_at AS animals_updated_at 
+FROM animals 
+WHERE animals.id = ?
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (6,)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine SELECT studies.id, studies.animal_id, studies.collected_at, studies.performed_at, studies.study_type, studies.laboratory, studies.comment, studies.source_document, studies.created_at, studies.updated_at 
+FROM studies 
+WHERE studies.animal_id = ? ORDER BY studies.performed_at
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (6,)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine ROLLBACK
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:52291 - "GET /api/dashboard/settings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50292 - "GET /api/animals/6 HTTP/1.1" 200 OK
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 31, 30, 23, 24, 25, 26)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine SELECT documents.study_id AS documents_study_id, documents.id AS documents_id, documents.animal_id AS documents_animal_id, documents.study_date AS documents_study_date, documents.document_type AS documents_document_type, documents.filename AS documents_filename, documents.created_at AS documents_created_at, documents.updated_at AS documents_updated_at 
+FROM documents 
+WHERE documents.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 31, 30, 23, 24, 25, 26)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:06:01,166 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 31, 30, 23, 24, 25, 26)
+2026-12-06 22:06:01,182 INFO sqlalchemy.engine.Engine SELECT metric_results.study_id AS metric_results_study_id, metric_results.id AS metric_results_id, metric_results.metric_id AS metric_results_metric_id, metric_results.value AS metric_results_value, metric_results.unit AS metric_results_unit, metric_results.ref_low AS metric_results_ref_low, metric_results.ref_high AS metric_results_ref_high, metric_results.raw_value AS metric_results_raw_value, metric_results.created_at AS metric_results_created_at, metric_results.updated_at AS metric_results_updated_at 
+FROM metric_results 
+WHERE metric_results.study_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:06:01,182 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (13, 27, 28, 14, 15, 16, 29, 10, 12, 17, 18, 19, 20, 21, 22, 11, 31, 30, 23, 24, 25, 26)
+2026-12-06 22:06:01,182 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:06:01,182 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (1, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51)
+2026-12-06 22:06:01,182 INFO sqlalchemy.engine.Engine SELECT metrics.id AS metrics_id, metrics.name AS metrics_name, metrics.synonyms AS metrics_synonyms, metrics.category AS metrics_category, metrics.unit AS metrics_unit, metrics.alternative_units AS metrics_alternative_units, metrics.created_at AS metrics_created_at, metrics.updated_at AS metrics_updated_at 
+FROM metrics 
+WHERE metrics.id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-12-06 22:06:01,182 INFO sqlalchemy.engine.Engine [cached since 339.4s ago] (1, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 50, 51)
+2026-12-06 22:06:01,249 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:50291 - "GET /api/dashboard/data?animal_id=6 HTTP/1.1" 200 OK
+2026-12-06 22:06:01,249 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:62519 - "GET /api/dashboard/data?animal_id=6&metric_ids%5B%5D=18&metric_ids%5B%5D=19 HTTP/1.1" 200 OK
+2026-12-06 22:07:11,056 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-06 22:07:11,056 INFO sqlalchemy.engine.Engine SELECT animals.id, animals.name, animals.birth_date, animals.sex, animals.diagnoses, animals.is_archived, animals.created_at, animals.updated_at 
+FROM animals 
+WHERE animals.is_archived = 0 ORDER BY animals.name
+2026-12-06 22:07:11,056 INFO sqlalchemy.engine.Engine [cached since 107.7s ago] ()
+2026-12-06 22:07:11,058 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:55208 - "GET /api/animals?include_archived=false HTTP/1.1" 200 OK

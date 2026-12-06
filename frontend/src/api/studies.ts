@@ -23,6 +23,17 @@ export const studiesApi = {
   update: (id: number, data: StudyUpdate) =>
     apiClient.put<Study>(`/studies/${id}`, data).then((r) => r.data),
 
+  /** Добавить файлы к существующему исследованию */
+  attachDocuments: (id: number, files: File[]) => {
+    const formData = new FormData();
+    files.forEach((f) => formData.append("files", f));
+    return apiClient
+      .post(`/studies/${id}/documents`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+
   remove: (id: number) =>
     apiClient.delete(`/studies/${id}`).then((r) => r.data),
 

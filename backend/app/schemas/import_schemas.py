@@ -13,6 +13,17 @@ class ImportPreviewResult(BaseModel):
     confidence: Optional[Dict[int, Literal["high", "low"]]] = None
 
 
+class ImportAttachment(BaseModel):
+    """Дополнительный файл исследования (скриншот/фото/PDF).
+
+    Хранится во временной папке до подтверждения импорта.
+    """
+
+    filename: str
+    temp_name: str
+    file_hash: str
+
+
 class ImportPreview(BaseModel):
     animal_id: Optional[int] = None
     animal_name: Optional[str] = None
@@ -24,8 +35,10 @@ class ImportPreview(BaseModel):
     results: List[MetricResultInput] = []
     confidence: Dict[int, Literal["high", "low"]] = {}
     source_filename: str
+    temp_name: Optional[str] = None
     is_descriptive: bool = False
     file_hash: Optional[str] = None
+    attachments: List[ImportAttachment] = []
 
 
 class ImportHistoryOut(BaseModel):

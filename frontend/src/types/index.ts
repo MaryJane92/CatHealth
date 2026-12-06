@@ -91,6 +91,38 @@ export interface MetricImportResult {
   errors: string[];
 }
 
+// ── Справочники (диагностика, инфекции) ─────────────────────────────
+
+export interface ReferenceRecord {
+  id: number;
+  name: string;
+  synonyms: string | null;
+  category: string | null;
+  unit: string | null;
+  alternative_units: string | null;
+}
+
+export interface ReferenceInput {
+  name: string;
+  synonyms?: string | null;
+  category?: string | null;
+  unit?: string | null;
+  alternative_units?: string | null;
+}
+
+export interface ReferenceImportResult {
+  created: number;
+  skipped: number;
+  errors: string[];
+}
+
+export type Diagnostic = ReferenceRecord;
+export type Infection = ReferenceRecord;
+export type DiagnosticCreate = ReferenceInput;
+export type InfectionCreate = ReferenceInput;
+export type DiagnosticUpdate = Partial<ReferenceInput>;
+export type InfectionUpdate = Partial<ReferenceInput>;
+
 // ── Результаты показателей ──────────────────────────────────────────
 
 export interface MetricResult {
@@ -180,6 +212,12 @@ export interface ImportPreviewResult {
   confidence?: Record<number, "high" | "low">; // по индексу результата
 }
 
+export interface ImportAttachment {
+  filename: string;
+  temp_name: string;
+  file_hash: string;
+}
+
 export interface ImportPreview {
   animal_id: number | null;
   animal_name: string | null;
@@ -191,6 +229,8 @@ export interface ImportPreview {
   results: MetricResultInput[];
   confidence: Record<number, "high" | "low">;
   source_filename: string;
+  temp_name?: string | null;
+  attachments?: ImportAttachment[];
 }
 
 export interface ImportHistoryItem {

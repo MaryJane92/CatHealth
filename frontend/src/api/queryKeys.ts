@@ -12,6 +12,12 @@ export const qk = {
   metricsSearch: (search?: string) => ["metrics", { search }] as const,
   metric: (id: number) => ["metrics", id] as const,
 
+  diagnostics: ["diagnostics"] as const,
+  diagnosticsSearch: (search?: string) => ["diagnostics", { search }] as const,
+
+  infections: ["infections"] as const,
+  infectionsSearch: (search?: string) => ["infections", { search }] as const,
+
   studies: ["studies"] as const,
   studiesList: (params?: Record<string, unknown>) =>
     ["studies", "list", params ?? {}] as const,

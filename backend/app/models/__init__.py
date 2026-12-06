@@ -11,6 +11,8 @@ from app.models.metric_result import MetricResult
 from app.models.document import Document
 from app.models.dashboard_settings import DashboardSettings
 from app.models.import_history import ImportHistory
+from app.models.diagnostic import Diagnostic
+from app.models.infection import Infection
 
 __all__ = [
     "Animal",
@@ -21,4 +23,6 @@ __all__ = [
     "Document",
     "DashboardSettings",
     "ImportHistory",
+    "Diagnostic",
+    "Infection",
 ]

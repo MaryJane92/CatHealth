@@ -2,7 +2,7 @@
  * API-сервис: импорт файлов (PDF/изображения).
  */
 import { apiClient } from "@/api/client";
-import type { ImportPreview, ImportHistoryItem } from "@/types";
+import type { ImportPreview, ImportAttachment, ImportHistoryItem } from "@/types";
 
 export const importApi = {
   /** Загрузить файл для предпросмотра распознавания */
@@ -11,6 +11,17 @@ export const importApi = {
     formData.append("file", file);
     return apiClient
       .post<ImportPreview>("/import/upload", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+
+  /** Загрузить дополнительные файлы (скриншоты/фото) во временную папку */
+  attachFiles: (files: File[]) => {
+    const formData = new FormData();
+    files.forEach((f) => formData.append("files", f));
+    return apiClient
+      .post<ImportAttachment[]>("/import/attach", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);

@@ -235,6 +235,8 @@ def _detect_study_type(text: str) -> Optional[str]:
         return "ОАМ"
     if any(kw in lower for kw in ["узи", "ультразвук"]):
         return "УЗИ"
+    if any(kw in lower for kw in ["цитолог"]):
+        return "Цитология"
     return None
 
 
@@ -260,6 +262,116 @@ def _detect_laboratory(text: str) -> Optional[str]:
                     return line.strip()[:200]
             return kw
     return None
+
+
+# ── Комментарий врача ────────────────────────────────────────────────
+
+# Заголовки секций текста, по которым разбиваем документ на смысловые блоки.
+# Часть секций — только границы (чтобы содержимое не «перетекало» в вывод).
+_SECTION_HEADER_RE = re.compile(
+    r"^\s*(описание|заключение|рекомендаци[ия]|комментарий|примечание|"
+    r"интерпретаци[я]|выполнил|материал)\s*:?\s*(.*)$",
+    re.IGNORECASE,
+)
+
+
+def _extract_comment(text: str) -> Optional[str]:
+    """Извлекает основной комментарий врача из текста документа.
+
+    Для документов без таблицы результатов (цитология, УЗИ и т.п.) врач
+    оставляет описание, заключение и рекомендации. В комментарий попадает
+    заключение (основной вывод) и, при наличии, комментарий/рекомендации.
+    Если заключения нет — берём описание.
+    """
+    if not text:
+        return None
+
+    sections: dict = {}
+    current: Optional[str] = None
+    buf: List[str] = []
+
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        m = _SECTION_HEADER_RE.match(line)
+        if m:
+            if current and buf:
+                sections[current] = " ".join(" ".join(buf).split())
+            current = m.group(1).lower()
+            buf = []
+            rest = m.group(2).strip()
+            if rest:
+                buf.append(rest)
+        elif current is not None:
+            buf.append(line)
+
+    if current and buf:
+        sections[current] = " ".join(" ".join(buf).split())
+
+    parts: List[str] = []
+    for key in ("заключение", "комментарий", "рекомендации", "рекомендация"):
+        val = sections.get(key)
+        if val and val not in parts:
+            parts.append(val)
+
+    if not parts:
+        desc = sections.get("описание")
+        if desc:
+            parts.append(desc)
+
+    return "\n".join(parts) if parts else None
+
+
+def _extract_body(text: str) -> Optional[str]:
+    """Извлекает весь текст между «шапкой» и «подвалом» документа.
+
+    Для отчётов клиник (например, «ТрастВет») шапка — реквизиты клиники,
+    владелец и строка «Пациент …»; подвал — дата, подпись врача и номер
+    страницы. Возвращает тело документа (заголовок исследования, описание,
+    заключение, рекомендации, примечание). Если структура «шапка/подвал» не
+    распознана — возвращает None (тогда используется посекционный разбор).
+    """
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        return None
+
+    # Конец шапки — строка «Пациент …» в начале документа
+    header_end = None
+    for i, line in enumerate(lines[:15]):
+        low = line.lower()
+        if "пациент" in low and ("кличка" in low or "вид" in low or "масса тела" in low):
+            header_end = i
+    if header_end is None:
+        return None
+
+    # Возможное продолжение строки пациента (например «0 г.»)
+    body_start = header_end + 1
+    while body_start < len(lines):
+        if re.fullmatch(r"[\d.,]+\s*(кг|г)?\.?", lines[body_start], re.IGNORECASE):
+            body_start += 1
+        else:
+            break
+
+    # Начало подвала — подпись врача
+    doctor_idx = None
+    for i in range(body_start, len(lines)):
+        low = lines[i].lower()
+        if any(k in low for k in ("ветеринарный врач", "врач-лаборант", "выполнил")):
+            doctor_idx = i
+            break
+    if doctor_idx is None:
+        return None
+
+    footer_start = doctor_idx
+    # Дата непосредственно перед подписью — тоже часть подвала
+    if footer_start > body_start and re.fullmatch(
+        r"\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}", lines[footer_start - 1]
+    ):
+        footer_start -= 1
+
+    body = lines[body_start:footer_start]
+    return "\n".join(body) if body else None
 
 
 # ── Парсинг строк с показателями ─────────────────────────────────────
@@ -693,6 +805,16 @@ async def parse_document(
         )
         confidence[idx] = match_confidence if metric_id else "low"
 
+    # Комментарий врача:
+    # — если распознаны показатели (таблица результатов), берём только заключение;
+    # — иначе (описательный отчёт без таблицы, например цитология) — весь текст
+    #   между шапкой и подвалом документа.
+    has_matched = any(r.metric_id and r.metric_id != 0 for r in results)
+    if has_matched:
+        comment = _extract_comment(text)
+    else:
+        comment = _extract_body(text) or _extract_comment(text)
+
     preview = ImportPreview(
         animal_id=animal_id,
         animal_name=animal_name,
@@ -700,7 +822,7 @@ async def parse_document(
         performed_at=performed_at,
         study_type=study_type,
         laboratory=laboratory,
-        comment=None,
+        comment=comment,
         results=results,
         confidence=confidence,
         source_filename=original_filename,

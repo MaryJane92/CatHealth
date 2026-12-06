@@ -2,15 +2,18 @@
 
 import csv
 import io
-from datetime import date
+import os
+import uuid
+from datetime import date, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select, and_
 from sqlalchemy.orm import selectinload
 
+from app.config import settings
 from app.database import get_async_db
-from app.models import Animal, Metric, MetricResult, Study
+from app.models import Animal, Document, ImportHistory, Metric, MetricResult, Study
 from app.schemas.study import (
     MetricResultInput,
     MetricResultOut,
@@ -19,8 +22,12 @@ from app.schemas.study import (
     StudyOut,
     StudyUpdate,
 )
+from app.services.import_service import compute_file_hash
 
 router = APIRouter()
+
+_ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".tiff", ".bmp", ".webp"}
+_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".tiff", ".bmp", ".webp"}
 
 
 @router.get("/studies", response_model=list[StudyListOut])
@@ -72,6 +79,69 @@ async def get_study(study_id: int, db=Depends(get_async_db)):
     if not study:
         raise HTTPException(status_code=404, detail="Исследование не найдено")
     return _study_to_out(study)
+
+
+@router.post("/studies/{study_id}/documents", status_code=201)
+async def add_study_documents(
+    study_id: int,
+    files: list[UploadFile] = File(...),
+    db=Depends(get_async_db),
+):
+    """Добавить к существующему исследованию файлы (PDF/скриншоты/фото)."""
+    study = await db.get(Study, study_id)
+    if not study:
+        raise HTTPException(status_code=404, detail="Исследование не найдено")
+
+    saved = 0
+    for file in files:
+        filename = file.filename or ""
+        ext = os.path.splitext(filename)[1].lower()
+        if ext not in _ALLOWED_EXTENSIONS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Неподдерживаемый формат файла: {filename or '(без имени)'}",
+            )
+
+        file_bytes = await file.read()
+        file_hash = compute_file_hash(file_bytes)
+
+        existing = await db.execute(
+            select(ImportHistory).where(ImportHistory.file_hash == file_hash)
+        )
+        if existing.scalars().first():
+            raise HTTPException(
+                status_code=409,
+                detail=f"Файл уже был импортирован ранее: {filename}",
+            )
+
+        permanent_name = f"animal_{study.animal_id}_{uuid.uuid4().hex}{ext}"
+        with open(settings.UPLOADS_DIR / permanent_name, "wb") as f:
+            f.write(file_bytes)
+
+        db.add(
+            Document(
+                animal_id=study.animal_id,
+                study_id=study.id,
+                study_date=study.performed_at,
+                document_type="Фото" if ext in _IMAGE_EXTENSIONS else "Документ",
+                filename=permanent_name,
+            )
+        )
+        db.add(
+            ImportHistory(
+                filename=filename,
+                file_hash=file_hash,
+                file_path=permanent_name,
+                status="success",
+                study_id=study.id,
+                animal_id=study.animal_id,
+                imported_at=datetime.utcnow(),
+            )
+        )
+        saved += 1
+
+    await db.commit()
+    return {"status": "ok", "study_id": study.id, "added": saved}
 
 
 @router.post("/studies", response_model=StudyOut, status_code=201)

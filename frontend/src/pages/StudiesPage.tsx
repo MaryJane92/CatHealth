@@ -1,7 +1,8 @@
 /**
- * История исследований:
+ * Исследования:
  * — таблица с сортировкой по дате;
  * — фильтрация по животному и типу;
+ * — кнопка «Добавить новое»;
  * — переход к просмотру/редактированию;
  * — удаление с подтверждением.
  */
@@ -20,6 +21,7 @@ import {
   EyeOutlined,
   EditOutlined,
   DeleteOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
@@ -140,9 +142,28 @@ export function StudiesPage() {
 
   return (
     <AppLayout>
-      <Title level={3} style={{ marginBottom: 16 }}>
-        <FileSearchOutlined /> История исследований
-      </Title>
+      <Space
+        style={{
+          justifyContent: "space-between",
+          width: "100%",
+          marginBottom: 16,
+        }}
+      >
+        <Title level={3} style={{ margin: 0 }}>
+          <FileSearchOutlined /> Исследования
+        </Title>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() =>
+            navigate(
+              animalFilter ? `/studies/new?animal_id=${animalFilter}` : "/studies/new"
+            )
+          }
+        >
+          Добавить новое
+        </Button>
+      </Space>
 
       <Space style={{ marginBottom: 16 }}>
         <Select

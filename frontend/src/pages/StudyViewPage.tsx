@@ -15,20 +15,29 @@ import {
   Tag,
   Spin,
   Empty,
+  List,
+  Divider,
 } from "antd";
 import {
   ArrowLeftOutlined,
   EditOutlined,
   FileOutlined,
+  FilePdfOutlined,
+  FileImageOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
+import { FilePickerButton } from "@/components/FilePickerButton";
 import { useAnimalsQuery } from "@/hooks/useAnimals";
-import { useStudyQuery } from "@/hooks/useStudies";
+import { useStudyQuery, useAttachStudyDocuments } from "@/hooks/useStudies";
 import { formatDate } from "@/utils/date";
 import type { MetricResult } from "@/types";
 
 const { Title } = Typography;
+
+function isImage(filename: string): boolean {
+  return /\.(jpg|jpeg|png|gif|webp|bmp|tiff)$/i.test(filename);
+}
 
 function valueStatus(r: MetricResult): "normal" | "high" | "low" | "unknown" {
   if (r.value == null) return "unknown";
@@ -45,6 +54,7 @@ export function StudyViewPage() {
   const { data: animals } = useAnimalsQuery(true);
 
   const { data: study, isLoading } = useStudyQuery(studyId);
+  const attachM = useAttachStudyDocuments();
 
   if (isLoading) {
     return (
@@ -125,7 +135,9 @@ export function StudyViewPage() {
       <Space style={{ marginBottom: 16 }}>
         <Button
           icon={<ArrowLeftOutlined />}
-          onClick={() => navigate("/studies")}
+          onClick={() =>
+            navigate(`/animals/${study.animal_id}?tab=studies`)
+          }
         >
           К списку
         </Button>
@@ -187,6 +199,64 @@ export function StudyViewPage() {
         pagination={false}
         size="small"
         locale={{ emptyText: "Нет показателей" }}
+      />
+
+      <Divider style={{ margin: "24px 0 16px" }} />
+
+      <Space
+        style={{ justifyContent: "space-between", width: "100%", marginBottom: 12 }}
+      >
+        <Title level={5} style={{ margin: 0 }}>
+          Документы и снимки
+        </Title>
+        <FilePickerButton
+          accept=".pdf,.jpg,.jpeg,.png,.tiff,.bmp,.webp"
+          multiple
+          loading={attachM.isPending}
+          onFiles={(files) => attachM.mutate({ id: study.id, files })}
+        >
+          Добавить файлы
+        </FilePickerButton>
+      </Space>
+
+      <List
+        size="small"
+        bordered
+        dataSource={study.documents ?? []}
+        locale={{ emptyText: "Нет прикреплённых файлов" }}
+        renderItem={(d) => (
+          <List.Item
+            actions={[
+              <a
+                key="open"
+                href={`/api/documents/${d.id}/file`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Открыть
+              </a>,
+              <a key="download" href={`/api/documents/${d.id}/file`} download>
+                Скачать
+              </a>,
+            ]}
+          >
+            <List.Item.Meta
+              avatar={
+                isImage(d.filename) ? (
+                  <FileImageOutlined style={{ fontSize: 18 }} />
+                ) : (
+                  <FilePdfOutlined style={{ fontSize: 18 }} />
+                )
+              }
+              title={d.filename}
+              description={
+                d.document_type
+                  ? `${d.document_type} · ${formatDate(d.study_date)}`
+                  : formatDate(d.study_date)
+              }
+            />
+          </List.Item>
+        )}
       />
     </AppLayout>
   );

@@ -23,7 +23,9 @@ import {
   EditOutlined,
   InboxOutlined,
   HeartOutlined,
+  RightOutlined,
 } from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
 import { AnimalFormModal } from "@/components/AnimalFormModal";
 import {
@@ -45,6 +47,7 @@ export function AnimalsPage() {
   const [editing, setEditing] = useState<Animal | null>(null);
   const { selectedAnimalId, setSelectedAnimalId } = useSelectedAnimal();
   const { modal } = App.useApp();
+  const navigate = useNavigate();
 
   const { data: animals, isLoading } = useAnimalsQuery(showArchived);
   const createM = useCreateAnimal();
@@ -60,6 +63,11 @@ export function AnimalsPage() {
   const openEdit = (a: Animal) => {
     setEditing(a);
     setModalOpen(true);
+  };
+
+  const openAnimal = (a: Animal) => {
+    setSelectedAnimalId(a.id);
+    navigate(`/animals/${a.id}`);
   };
 
   const handleSubmit = (values: {
@@ -143,8 +151,18 @@ export function AnimalsPage() {
                     selectedAnimalId === a.id ? "#87e8de" : "transparent",
                   marginBottom: 4,
                 }}
-                onClick={() => setSelectedAnimalId(a.id)}
+                onClick={() => openAnimal(a)}
                 actions={[
+                  <Tooltip title="Открыть" key="open">
+                    <Button
+                      type="text"
+                      icon={<RightOutlined />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openAnimal(a);
+                      }}
+                    />
+                  </Tooltip>,
                   <Tooltip title="Редактировать" key="edit">
                     <Button
                       type="text"
@@ -205,10 +223,7 @@ export function AnimalsPage() {
           type="secondary"
           style={{ display: "block", marginTop: 12, textAlign: "center" }}
         >
-          Выбрано для работы в разделах «Вес», «Анализы», «Дашборд»:{" "}
-          <Text strong>
-            {animals.find((a) => a.id === selectedAnimalId)?.name}
-          </Text>
+          Нажмите на карточку, чтобы открыть страницу животного.
         </Text>
       )}
 

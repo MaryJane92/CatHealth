@@ -15,6 +15,14 @@ export function useAnimalsQuery(includeArchived = false) {
   });
 }
 
+export function useAnimalQuery(id: number | null | undefined) {
+  return useQuery({
+    queryKey: id ? qk.animal(id) : ["animals", "none"],
+    queryFn: () => animalsApi.getById(id!),
+    enabled: id != null,
+  });
+}
+
 export function useCreateAnimal() {
   const qc = useQueryClient();
   return useMutation({

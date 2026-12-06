@@ -15,6 +15,13 @@ export function useUploadForPreview() {
   });
 }
 
+export function useUploadAttachments() {
+  return useMutation({
+    mutationFn: (files: File[]) => importApi.attachFiles(files),
+    onError: (e) => onMutationError(e, "Не удалось загрузить файлы"),
+  });
+}
+
 export function useConfirmImport() {
   const qc = useQueryClient();
   return useMutation({

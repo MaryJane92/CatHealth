@@ -17,7 +17,7 @@ import {
   Divider,
 } from "antd";
 import { ExperimentOutlined, SaveOutlined } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { AppLayout } from "@/components/AppLayout";
 import { ResultsEditor } from "@/components/ResultsEditor";
@@ -47,6 +47,10 @@ export function StudyEditPage() {
   const { id } = useParams();
   const studyId = id ? Number(id) : null;
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const queryAnimalId = searchParams.get("animal_id")
+    ? Number(searchParams.get("animal_id"))
+    : null;
   const { selectedAnimalId, setSelectedAnimalId } = useSelectedAnimal();
   const { data: animals } = useAnimalsQuery(true);
   // Загружаем метрики заранее, чтобы ResultsEditor имел кэш
@@ -81,8 +85,10 @@ export function StudyEditPage() {
         }))
       );
     } else if (!isEdit) {
+      const initialAnimalId = queryAnimalId ?? selectedAnimalId ?? undefined;
+      if (initialAnimalId) setSelectedAnimalId(initialAnimalId);
       form.setFieldsValue({
-        animal_id: selectedAnimalId ?? undefined,
+        animal_id: initialAnimalId,
         collected_at: dayjs(),
         performed_at: dayjs(),
       });

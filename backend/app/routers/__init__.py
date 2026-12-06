@@ -4,8 +4,10 @@ from app.routers import (
     animals,
     backup,
     dashboard,
+    diagnostics,
     documents,
     imports,
+    infections,
     mail,
     metrics,
     studies,
@@ -22,4 +24,6 @@ __all__ = [
     "imports",
     "backup",
     "mail",
+    "diagnostics",
+    "infections",
 ]

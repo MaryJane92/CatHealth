@@ -55,6 +55,21 @@ export function useUpdateStudy() {
   });
 }
 
+export function useAttachStudyDocuments() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, files }: { id: number; files: File[] }) =>
+      studiesApi.attachDocuments(id, files),
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: qk.study(vars.id) });
+      qc.invalidateQueries({ queryKey: qk.documents });
+      qc.invalidateQueries({ queryKey: qk.importHistory });
+      message.success("Файлы добавлены");
+    },
+    onError: (e) => onMutationError(e, "Не удалось добавить файлы"),
+  });
+}
+
 export function useDeleteStudy() {
   const qc = useQueryClient();
   return useMutation({

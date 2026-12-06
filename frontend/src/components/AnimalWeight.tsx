@@ -1,9 +1,7 @@
 /**
- * Страница учёта веса выбранного животного:
- * — выбор животного (через контекст);
- * — таблица измерений с редактированием/удалением;
- * — форма добавления: дата (ДД.ММ.ГГГГ), значение в кг;
- * — график изменения веса.
+ * Учёт веса конкретного животного (вкладка в карточке животного).
+ * Животное фиксировано: график изменения веса, таблица измерений,
+ * добавление/редактирование/удаление.
  */
 import { useState } from "react";
 import {
@@ -17,17 +15,13 @@ import {
   DatePicker,
   InputNumber,
   Popconfirm,
-  Empty,
-  Select,
 } from "antd";
 import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  DashboardOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { AppLayout } from "@/components/AppLayout";
 import { WeightChart } from "@/components/WeightChart";
 import {
   useWeightsQuery,
@@ -35,18 +29,18 @@ import {
   useUpdateWeight,
   useDeleteWeight,
 } from "@/hooks/useWeights";
-import { useAnimalsQuery } from "@/hooks/useAnimals";
-import { useSelectedAnimal } from "@/hooks/useSelectedAnimal";
 import { formatDate } from "@/utils/date";
 import { DATE_FORMAT } from "@/types";
 import type { WeightMeasurement } from "@/types";
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
-export function WeightPage() {
-  const { selectedAnimalId, setSelectedAnimalId } = useSelectedAnimal();
-  const { data: animals } = useAnimalsQuery(true);
-  const { data: weights, isLoading } = useWeightsQuery(selectedAnimalId);
+interface Props {
+  animalId: number;
+}
+
+export function AnimalWeight({ animalId }: Props) {
+  const { data: weights, isLoading } = useWeightsQuery(animalId);
   const createM = useCreateWeight();
   const updateM = useUpdateWeight();
   const deleteM = useDeleteWeight();
@@ -87,7 +81,7 @@ export function WeightPage() {
         );
       } else {
         createM.mutate(
-          { animal_id: selectedAnimalId!, ...payload },
+          { animal_id: animalId, ...payload },
           { onSuccess: () => setModalOpen(false) }
         );
       }
@@ -143,54 +137,31 @@ export function WeightPage() {
   ];
 
   return (
-    <AppLayout>
+    <div>
       <Space
-        style={{ justifyContent: "space-between", width: "100%", marginBottom: 16 }}
+        style={{ justifyContent: "flex-end", width: "100%", marginBottom: 16 }}
       >
-        <Title level={3} style={{ margin: 0 }}>
-          <DashboardOutlined /> Учёт веса
-        </Title>
-        <Space>
-          <Select
-            style={{ width: 220 }}
-            placeholder="Выберите животное"
-            value={selectedAnimalId ?? undefined}
-            onChange={(v) => setSelectedAnimalId(v)}
-            options={(animals ?? [])
-              .filter((a) => !a.is_archived)
-              .map((a) => ({ value: a.id, label: a.name }))}
-          />
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={!selectedAnimalId}
-            onClick={openCreate}
-          >
-            Добавить
-          </Button>
-        </Space>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+          Добавить измерение
+        </Button>
       </Space>
 
-      {!selectedAnimalId ? (
-        <Empty description="Выберите животное для учёта веса" />
-      ) : (
-        <Space direction="vertical" style={{ width: "100%" }} size="large">
-          <Card title="График изменения веса" size="small">
-            <WeightChart data={weights ?? []} />
-          </Card>
-          <Card size="small">
-            <Table
-              rowKey="id"
-              loading={isLoading}
-              dataSource={sortedWeights}
-              columns={columns}
-              pagination={false}
-              size="small"
-              locale={{ emptyText: "Нет измерений" }}
-            />
-          </Card>
-        </Space>
-      )}
+      <Space direction="vertical" style={{ width: "100%" }} size="large">
+        <Card title="График изменения веса" size="small">
+          <WeightChart data={weights ?? []} />
+        </Card>
+        <Card size="small">
+          <Table
+            rowKey="id"
+            loading={isLoading}
+            dataSource={sortedWeights}
+            columns={columns}
+            pagination={false}
+            size="small"
+            locale={{ emptyText: "Нет измерений" }}
+          />
+        </Card>
+      </Space>
 
       <Modal
         open={modalOpen}
@@ -224,6 +195,6 @@ export function WeightPage() {
           </Form.Item>
         </Form>
       </Modal>
-    </AppLayout>
+    </div>
   );
 }

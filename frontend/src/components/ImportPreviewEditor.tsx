@@ -28,6 +28,8 @@ const { Text } = Typography;
 interface Props {
   preview: ImportPreview;
   onChange: (preview: ImportPreview) => void;
+  /** Если задано — животное фиксировано (селектор скрыт). */
+  fixedAnimalId?: number | null;
 }
 
 /** Стиль поля с низкой уверенностью */
@@ -37,7 +39,7 @@ const lowConfStyle: React.CSSProperties = {
   borderRadius: 4,
 };
 
-export function ImportPreviewEditor({ preview, onChange }: Props) {
+export function ImportPreviewEditor({ preview, onChange, fixedAnimalId }: Props) {
   const { data: animals } = useAnimalsQuery(true);
   const { data: metrics } = useMetricsQuery();
 
@@ -217,16 +219,18 @@ export function ImportPreviewEditor({ preview, onChange }: Props) {
       </div>
 
       <Form layout="vertical" size="small">
-        <Form.Item label="Животное">
-          <Select
-            placeholder="Выберите животное"
-            value={preview.animal_id ?? undefined}
-            options={(animals ?? [])
-              .filter((a) => !a.is_archived)
-              .map((a) => ({ value: a.id, label: a.name }))}
-            onChange={(v) => updateField("animal_id", v)}
-          />
-        </Form.Item>
+        {fixedAnimalId == null && (
+          <Form.Item label="Животное">
+            <Select
+              placeholder="Выберите животное"
+              value={preview.animal_id ?? undefined}
+              options={(animals ?? [])
+                .filter((a) => !a.is_archived)
+                .map((a) => ({ value: a.id, label: a.name }))}
+              onChange={(v) => updateField("animal_id", v)}
+            />
+          </Form.Item>
+        )}
         <Space style={{ width: "100%" }}>
           <Form.Item label="Дата взятия" style={{ flex: 1 }}>
             <DatePicker

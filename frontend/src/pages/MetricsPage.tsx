@@ -24,7 +24,7 @@ import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  AppstoreOutlined,
+  LineChartOutlined,
   SearchOutlined,
   UploadOutlined,
   InboxOutlined,
@@ -193,7 +193,7 @@ export function MetricsPage() {
         style={{ justifyContent: "space-between", width: "100%", marginBottom: 16 }}
       >
         <Title level={3} style={{ margin: 0 }}>
-          <AppstoreOutlined /> Справочник показателей
+          <LineChartOutlined /> Показатели
         </Title>
         <Space>
           <Button
